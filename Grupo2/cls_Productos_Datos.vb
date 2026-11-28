@@ -10,7 +10,7 @@ Imports Microsoft.Office.Interop
 Public Class cls_Productos_Datos
     Private idJuegoSeleccionado As Integer = 0
     Private rutaImagenOrigen As String = ""
-    Private frm_Juegos As frm_Juegos
+    Private frm_J As frm_Juegos
     Private objCat As New cls_categorias_datos()
 
 
@@ -128,14 +128,14 @@ Public Class cls_Productos_Datos
     Public Sub LimpiarFormulario()
 
         idJuegoSeleccionado = 0
-        frm_Juegos.txtNombre.Clear()
-        frm_Juegos.txtPrecio.Clear()
-        frm_Juegos.txtStock.Clear()
-        frm_Juegos.cmbCategoria.SelectedIndex = -1
-        frm_Juegos.dtpFechaIngreso.Value = DateTime.Now
-        frm_Juegos.picPortada.Image = Nothing
+        frm_J.txtNombre.Clear()
+        frm_J.txtPrecio.Clear()
+        frm_J.txtStock.Clear()
+        frm_J.cmbCategoria.SelectedIndex = -1
+        frm_J.dtpFechaIngreso.Value = DateTime.Now
+        frm_J.picPortada.Image = Nothing
         rutaImagenOrigen = ""
-        frm_Juegos.lblID.Text = "0"
+        frm_J.lblID.Text = "0"
     End Sub
 
     Public Sub ExportarAExcel(dt As DataTable, rutaDestino As String)
@@ -159,26 +159,26 @@ Public Class cls_Productos_Datos
             Dim filtro As String = $"nombre LIKE '%{criterio}%'"
             Dim dv As New DataView(dt)
             dv.RowFilter = filtro
-            frm_Juegos.dgvJuegos.DataSource = dv.ToTable()
+            frm_J.dgvJuegos.DataSource = dv.ToTable()
         Else
-            frm_Juegos.dgvJuegos.DataSource = dt
+            frm_J.dgvJuegos.DataSource = dt
         End If
     End Sub
 
     ' Llena el ComboBox llamando a la clase del formulario de mi amigo
     Public Sub CargarCategoriasCombo()
         Dim dt As DataTable = objCat.obtenercategorias()
-        frm_Juegos.cmbCategoria.DataSource = dt
-        frm_Juegos.cmbCategoria.DisplayMember = "nombre"
-        frm_Juegos.cmbCategoria.ValueMember = "id"
-        frm_Juegos.cmbCategoria.SelectedIndex = -1
+        frm_J.cmbCategoria.DataSource = dt
+        frm_J.cmbCategoria.DisplayMember = "nombre"
+        frm_J.cmbCategoria.ValueMember = "id"
+        frm_J.cmbCategoria.SelectedIndex = -1
     End Sub
 
     Public Sub CargarGridJuegos()
-        frm_Juegos.dgvJuegos.DataSource = ListarJuegos()
+        frm_J.dgvJuegos.DataSource = ListarJuegos()
 
-        If frm_Juegos.dgvJuegos.Columns.Contains("id_categoria") Then
-            frm_Juegos.dgvJuegos.Columns("id_categoria").Visible = False
+        If frm_J.dgvJuegos.Columns.Contains("id_categoria") Then
+            frm_J.dgvJuegos.Columns("id_categoria").Visible = False
         End If
     End Sub
 

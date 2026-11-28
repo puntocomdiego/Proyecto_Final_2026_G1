@@ -123,15 +123,15 @@ Public Class frm_Juegos
     Private Sub dgvJuegos_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvJuegos.CellClick
         If e.RowIndex >= 0 Then
             Dim row As DataGridViewRow = dgvJuegos.Rows(e.RowIndex)
-            idJuegoSeleccionado = Convert.ToInt32(row.Cells("id").Value)
-            txtNombre.Text = row.Cells("nombre").Value.ToString()
-            cmbCategoria.SelectedValue = Convert.ToInt32(row.Cells("id_categoria").Value)
-            txtPrecio.Text = row.Cells("precio").Value.ToString()
-            txtStock.Text = row.Cells("stock").Value.ToString()
-            dtpFechaIngreso.Value = Convert.ToDateTime(row.Cells("fecha_ingreso").Value)
+            idJuegoSeleccionado = Convert.ToInt32(row.Cells("ID").Value)
+            txtNombre.Text = row.Cells("Nombre").Value.ToString()
+            cmbCategoria.SelectedValue = Convert.ToInt32(row.Cells("ID_Categoria").Value)
+            txtPrecio.Text = row.Cells("Precio").Value.ToString()
+            txtStock.Text = row.Cells("Stock").Value.ToString()
+            dtpFechaIngreso.Value = Convert.ToDateTime(row.Cells("Fecha_Ingreso").Value)
             picPortada.Image = Nothing
 
-            Dim rutaFoto As String = row.Cells("portada").Value.ToString()
+            Dim rutaFoto As String = row.Cells("Portada").Value.ToString()
             If Not String.IsNullOrEmpty(rutaFoto) AndAlso File.Exists(Path.Combine(Application.StartupPath, rutaFoto)) Then
                 picPortada.ImageLocation = Path.Combine(Application.StartupPath, rutaFoto)
                 objJuego.Portada = rutaFoto

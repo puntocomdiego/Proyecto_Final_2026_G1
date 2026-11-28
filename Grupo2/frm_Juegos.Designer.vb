@@ -381,6 +381,7 @@ Partial Class frm_Juegos
         Controls.Add(txtStock)
         Controls.Add(txtNombre)
         FormBorderStyle = FormBorderStyle.FixedSingle
+        Icon = CType(resources.GetObject("$this.Icon"), Icon)
         MaximizeBox = False
         Name = "frm_Juegos"
         StartPosition = FormStartPosition.CenterScreen
