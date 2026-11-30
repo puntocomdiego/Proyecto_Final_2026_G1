@@ -24,7 +24,7 @@ Public Class cls_Productos_Datos
         Dim dt As New DataTable()
         Using cn As New OleDbConnection(cadenaConexion)
             Dim sql As String =
-            "SELECT id, nombre, id_Categoria, precio, stock, fecha_ingreso, portada FROM juegos ORDER BY nombre"
+            "SELECT ID, Nombre, ID_Categoria, Precio, Stock, Fecha_Ingreso, Portada FROM juegos ORDER BY nombre"
             Using da As New OleDbDataAdapter(sql, cn)
                 da.Fill(dt)
             End Using
@@ -125,18 +125,7 @@ Public Class cls_Productos_Datos
         Return values
     End Function
 
-    Public Sub LimpiarFormulario()
 
-        idJuegoSeleccionado = 0
-        frm_J.txtNombre.Clear()
-        frm_J.txtPrecio.Clear()
-        frm_J.txtStock.Clear()
-        frm_J.cmbCategoria.SelectedIndex = -1
-        frm_J.dtpFechaIngreso.Value = DateTime.Now
-        frm_J.picPortada.Image = Nothing
-        rutaImagenOrigen = ""
-        frm_J.lblID.Text = "0"
-    End Sub
 
     Public Sub ExportarAExcel(dt As DataTable, rutaDestino As String)
 
@@ -153,34 +142,12 @@ Public Class cls_Productos_Datos
 
     End Sub
 
-    Public Sub FiltrarJuegos(criterio As String)
-        Dim dt As DataTable = ListarJuegos()
-        If Not String.IsNullOrWhiteSpace(criterio) Then
-            Dim filtro As String = $"nombre LIKE '%{criterio}%'"
-            Dim dv As New DataView(dt)
-            dv.RowFilter = filtro
-            frm_J.dgvJuegos.DataSource = dv.ToTable()
-        Else
-            frm_J.dgvJuegos.DataSource = dt
-        End If
-    End Sub
+
 
     ' Llena el ComboBox llamando a la clase del formulario de mi amigo
-    Public Sub CargarCategoriasCombo()
-        Dim dt As DataTable = objCat.obtenercategorias()
-        frm_J.cmbCategoria.DataSource = dt
-        frm_J.cmbCategoria.DisplayMember = "nombre"
-        frm_J.cmbCategoria.ValueMember = "id"
-        frm_J.cmbCategoria.SelectedIndex = -1
-    End Sub
 
-    Public Sub CargarGridJuegos()
-        frm_J.dgvJuegos.DataSource = ListarJuegos()
 
-        If frm_J.dgvJuegos.Columns.Contains("id_categoria") Then
-            frm_J.dgvJuegos.Columns("id_categoria").Visible = False
-        End If
-    End Sub
+
 
     '' ---------- CATEGORÍAS ----------
 

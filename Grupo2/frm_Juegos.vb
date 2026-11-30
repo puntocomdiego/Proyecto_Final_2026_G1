@@ -15,11 +15,63 @@ Public Class frm_Juegos
     Private idJuegoSeleccionado As Integer = 0
     Private rutaImagenOrigen As String = ""
 
+
+    Public Sub CargarCategoriasCombo()
+
+
+        Dim dt As DataTable = objCat.obtenercategorias()
+        Try
+
+            cmbCategoria.DataSource = dt
+            cmbCategoria.DisplayMember = "nombre"
+            cmbCategoria.ValueMember = "id"
+            cmbCategoria.SelectedIndex = -1
+
+        Catch ex As Exception
+            MessageBox.Show("Error al cargar categorías: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    Public Sub CargarGridJuegos()
+        dgvJuegos.DataSource = objJuego.ListarJuegos()
+
+        If dgvJuegos.Columns.Contains("id_categoria") Then
+            dgvJuegos.Columns("id_categoria").Visible = False
+        End If
+    End Sub
+
+    Public Sub LimpiarFormulario()
+
+        idJuegoSeleccionado = 0
+        txtNombre.Clear()
+        txtPrecio.Clear()
+        txtStock.Clear()
+        cmbCategoria.SelectedIndex = -1
+        dtpFechaIngreso.Value = DateTime.Now
+        picPortada.Image = Nothing
+        rutaImagenOrigen = ""
+        lblID.Text = "0"
+    End Sub
+
+    Public Sub FiltrarJuegos(criterio As String)
+        Dim dt As DataTable = objJuego.ListarJuegos()
+        If Not String.IsNullOrWhiteSpace(criterio) Then
+            Dim filtro As String = $"nombre LIKE '%{criterio}%'"
+            Dim dv As New DataView(dt)
+            dv.RowFilter = filtro
+            dgvJuegos.DataSource = dv.ToTable()
+        Else
+            dgvJuegos.DataSource = dt
+        End If
+    End Sub
+
     Private Sub frm_juegos_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        objJuego.CargarCategoriasCombo()
-        objJuego.CargarGridJuegos()
+
+        CargarCategoriasCombo()
+        CargarGridJuegos()
         AplicarEstiloGrilla(dgvJuegos)
-        objJuego.LimpiarFormulario()
+        LimpiarFormulario()
+
     End Sub
 
 
@@ -111,8 +163,8 @@ Public Class frm_Juegos
             End If
 
             If exito Then
-                objJuego.CargarGridJuegos()
-                objJuego.LimpiarFormulario()
+                CargarGridJuegos()
+                LimpiarFormulario()
             End If
         Catch ex As Exception
             MessageBox.Show("Error al guardar: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -159,8 +211,8 @@ Public Class frm_Juegos
             If MessageBox.Show("¿Desea eliminar el juego seleccionado?", "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
                 If objJuego.EliminarJuego(idJuegoSeleccionado) Then
                     MessageBox.Show("Juego eliminado con éxito.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                    objJuego.CargarGridJuegos()
-                    objJuego.LimpiarFormulario()
+                    CargarGridJuegos()
+                    LimpiarFormulario()
                 End If
             End If
         Else
@@ -169,7 +221,7 @@ Public Class frm_Juegos
     End Sub
 
     Private Sub btnLimpiar_Click(sender As Object, e As EventArgs) Handles btnLimpiar.Click
-        objJuego.LimpiarFormulario()
+        LimpiarFormulario()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
@@ -190,10 +242,6 @@ Public Class frm_Juegos
         '        End If
         '    End If
         'End If
-
-    End Sub
-
-    Private Sub picPortada_Click(sender As Object, e As EventArgs) Handles picPortada.Click
 
     End Sub
 
@@ -256,7 +304,7 @@ Public Class frm_Juegos
 
 
     Private Sub TextBox1_TextChanged(sender As Object, e As EventArgs) Handles TextBox1.TextChanged
-        objJuego.FiltrarJuegos(TextBox1.Text)
+        FiltrarJuegos(TextBox1.Text)
 
     End Sub
 
@@ -285,7 +333,7 @@ Public Class frm_Juegos
         'If idJuegoSeleccionado = 1 Then
         exito = objJuego.ActualizarJuego(objJuego1)
         MessageBox.Show("Juego modificado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        objJuego.CargarGridJuegos()
+        CargarGridJuegos()
 
         'End If
     End Sub

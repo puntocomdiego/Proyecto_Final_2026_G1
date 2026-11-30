@@ -6,76 +6,96 @@ Imports iTextSharp.text.pdf
 
 
 
+
 Public Class frmCorreo
+
+    Dim WithEvents clienteSmtp As New SmtpClient("smtp.gmail.com")
+    Dim correo As MailMessage
+    Dim archivoSeleccionado As String = "" ' Variable para almacenar la ruta del archivo seleccionado
     Private objProductosDatos As New cls_Productos_Datos_2()
-    Private frm_juegos As New frm_Juegos()
-    Private Const CORREO_EMISOR As String = "tucuenta@gmail.com"
-    Private Const CLAVE_APP As String = "xxxxxxxxxxxxxxxx" ' contraseña de aplicación (16 letras, sin espacios)
 
     Private Sub btnEnviar_Click(sender As Object, e As EventArgs) Handles btnEnviar.Click
-        Dim rutaTemporal As String = Path.Combine(Path.GetTempPath(), "Listado_Juegos.pdf")
 
+        Dim emisor = "kevinperochena4@gmail.com"
+        Dim contraseña = "qqaoppieucfvhmii"
         Try
-            ' Validaciones
-            If frm_juegos.dgvJuegos.Rows.Count = 0 Then
-                MessageBox.Show("No hay datos para enviar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                Return
+
+            ' 1. VALIDACIÓN PREVIA (Usando nuestra función)
+            If EsMailValido(txtGmail.Text) = False Then
+                ' Si el especialista dice que es falso, lanzamos un error propio
+                Throw New Exception("La dirección del receptor no tiene un formato válido (ejemplo@mail.com).")
             End If
 
-            Dim destinatario As String = txtGmail.Text.Trim()
-            Try
-                Dim validar As New MailAddress(destinatario)
-            Catch
-                MessageBox.Show("Ingresa un correo válido.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                txtGmail.Focus()
-                Return
-            End Try
+            ' 1. Preparamos el sobre (como siempre)
+            correo = New MailMessage
+            correo.From = New MailAddress(emisor)
+            correo.To.Add(txtGmail.Text)
+            'correo.CC.Add(txtCC.Text) ' Si el campo está vacío, no pasa nada
+            'correo.Bcc.Add(txtCCO.Text) ' Si el campo está vacío, no pasa nada
 
-            Me.Cursor = Cursors.WaitCursor
-            btnEnviar.Enabled = False
+            'correo.Subject = txtGmail.Text
+            'correo.Body = txtGmail.Text
 
-            ' 1. Generar el PDF en una carpeta temporal
-            objProductosDatos.ExportarDatosPDF(frm_juegos.dgvJuegos, rutaTemporal)
+            ' For i = 0 To cmbAdjuntos.Items.Count - 1
+            correo.Attachments.Add(New Attachment(archivoSeleccionado))
+            '  Next
 
-            ' 2. Armar y enviar el correo
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12
 
-            Using mensaje As New MailMessage()
-                mensaje.From = New MailAddress(CORREO_EMISOR, "Sistema de Juegos")
-                mensaje.To.Add(destinatario)
-                mensaje.Subject = "Listado de Juegos"
-                mensaje.Body = "Hola, adjunto el listado de juegos en formato PDF."
-                mensaje.IsBodyHtml = False
+            ' 2. Configuramos el cartero
+            clienteSmtp.Port = 587
+            clienteSmtp.Credentials = New NetworkCredential(emisor, contraseña)
+            clienteSmtp.EnableSsl = True
 
-                Using adjunto As New Attachment(rutaTemporal)
-                    mensaje.Attachments.Add(adjunto)
 
-                    Using smtp As New SmtpClient("smtp.gmail.com", 587)
-                        smtp.EnableSsl = True
-                        smtp.DeliveryMethod = SmtpDeliveryMethod.Network
-                        smtp.UseDefaultCredentials = False
-                        smtp.Credentials = New NetworkCredential(CORREO_EMISOR, CLAVE_APP)
-                        smtp.Send(mensaje)
-                    End Using
-                End Using
-            End Using
+            ' Iniciamos el envío "de fondo"
+            clienteSmtp.SendAsync(correo, "MiEnvio01")
 
-            MessageBox.Show("Correo enviado correctamente a " & destinatario, "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            'alerta de que se envió el correo
+            If MsgBox("Correo enviado correctamente", MsgBoxStyle.Information, "Aviso") = MsgBoxResult.Ok Then
+                Me.Close()
+            End If
 
-        Catch ex As SmtpException
-            MessageBox.Show("Error al enviar el correo: " & ex.Message & vbCrLf & vbCrLf &
-                            "Revisa la contraseña de aplicación y tu conexión a internet.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Error: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        Finally
-            Me.Cursor = Cursors.Default
-            btnEnviar.Enabled = True
-            ' Borrar el PDF temporal
-            Try
-                If File.Exists(rutaTemporal) Then File.Delete(rutaTemporal)
-            Catch
-            End Try
+            MsgBox("Error inicial: " & ex.Message)
+
+
         End Try
     End Sub
 
+    Private Function EsMailValido(ByVal direccion As String) As Boolean
+        Try
+            ' Intentamos crear una dirección de correo real
+            Dim prueba As New System.Net.Mail.MailAddress(direccion)
+            Return True ' Si llegó aquí, el mail tiene formato correcto (@ y .)
+        Catch ex As Exception
+            Return False ' Si saltó al error, el mail es inválido
+        End Try
+    End Function
+
+
+    Private Sub btnAdjuntar_Click(sender As Object, e As EventArgs) Handles btnAdjuntar.Click
+        'boton para adjuntar archivos
+        Dim openFileDialog As New OpenFileDialog
+        openFileDialog.Filter = "Archivos PDF (*.pdf)|*.pdf|Todos los archivos (*.*)|*.*"
+
+        If openFileDialog.ShowDialog = DialogResult.OK Then
+            archivoSeleccionado = openFileDialog.FileName
+            ' Aquí puedes hacer algo con el archivo seleccionado, como agregarlo a la lista de adjuntos
+            ' Por ejemplo, podrías mostrar la ruta en un TextBox o agregarlo a un ListBox
+            MessageBox.Show("Archivo seleccionado: " & archivoSeleccionado)
+        End If
+
+        btnAdjuntar.Enabled = False ' Deshabilitar el botón de adjuntar después de seleccionar un archivo
+        btnEnviar.Enabled = True ' Habilitar el botón de enviar después de seleccionar un archivo
+
+
+    End Sub
+
+    Private Sub frmCorreo_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+
+
+        'desabilitar el boton enviar mientras no se adjunte un archivo
+        btnEnviar.Enabled = False
+    End Sub
 End Class

@@ -50,6 +50,7 @@ Partial Class frm_Juegos
         Button3 = New Button()
         Button4 = New Button()
         FolderBrowserDialog1 = New FolderBrowserDialog()
+        Label1 = New Label()
         CType(picPortada, ComponentModel.ISupportInitialize).BeginInit()
         CType(dgvJuegos, ComponentModel.ISupportInitialize).BeginInit()
         Panel1.SuspendLayout()
@@ -187,7 +188,7 @@ Partial Class frm_Juegos
         ' 
         lblID.AutoSize = True
         lblID.Font = New Font("Segoe UI", 12F)
-        lblID.Location = New Point(68, 40)
+        lblID.Location = New Point(238, 9)
         lblID.Name = "lblID"
         lblID.Size = New Size(71, 21)
         lblID.TabIndex = 12
@@ -354,12 +355,23 @@ Partial Class frm_Juegos
         Button4.TextAlign = ContentAlignment.MiddleLeft
         Button4.UseVisualStyleBackColor = False
         ' 
+        ' Label1
+        ' 
+        Label1.AutoSize = True
+        Label1.Font = New Font("Segoe UI", 12F)
+        Label1.Location = New Point(68, 40)
+        Label1.Name = "Label1"
+        Label1.Size = New Size(71, 21)
+        Label1.TabIndex = 28
+        Label1.Text = "Nombre:"
+        ' 
         ' frm_Juegos
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ActiveCaption
         ClientSize = New Size(1044, 684)
+        Controls.Add(Label1)
         Controls.Add(Button4)
         Controls.Add(btnLimpiar)
         Controls.Add(Button3)
@@ -422,4 +434,5 @@ Partial Class frm_Juegos
     Friend WithEvents FolderBrowserDialog1 As FolderBrowserDialog
     Friend WithEvents Button6 As Button
     Friend WithEvents btnModificar As Button
+    Friend WithEvents Label1 As Label
 End Class

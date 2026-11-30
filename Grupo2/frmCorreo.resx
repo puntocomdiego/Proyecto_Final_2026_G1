@@ -139,4 +139,22 @@
   <metadata name="FolderBrowserDialog1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 17</value>
   </metadata>
+  <metadata name="OpenFileDialog1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>186, 17</value>
+  </metadata>
+  <data name="btnAdjuntar.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wAAADsABataJCQAAAihJREFUaEPtmbFOwzAQhruxICG1iViQGDvyCIyMjIyMjB070CQbIyMjI2NHxo59
+        BB6hIyO0CVK433HVJr0Cjq+OhXzSp4qeY9/v88V26QULFixYMFE7S8ujflZcRkk+jpIia0t8X1zpLt3Z
+        ICtP46R4i9OitIUmYIHJ0F27sSgtXrhg2kIiRrprNxYn+TsXSFucZ4ELwhanWeACsMVpFrgAJEBtcW8q
+        Yyar2yhbXehwd40b3FMedch1Yxr6C7fPsA09BUtKh70xrqGviAugt80HFesz7SV3OIpUxxFVfHOuvS2i
+        AhBkP1sO0QeOI2sBqlMyvD3kN0khAQhePZt9nnOzTVl5qA6IyyGy1PS3RUQAAkJgCP7nGc5n6J/aj3m/
+        OSICBmnxhOe4md+BaqNqmy9YvyEyAiarG5UBxtcEIjFGlH5NOb8pIgLUukeBcr4GWG4YAzXB+U0REYBz
+        STxZXnO+HahGMIZXArCu1S2O8zUYpPkrxvBqCSEYPKc2MMZfg84ux1l54lURK3Rgv9yl1ekRn43vWyMm
+        ADOKZYTNSq3vmpB8tn1qxKDbz9oglwFABYq3ke6mZtWyqS4j+FtKhKwADXU6Rz2ogIG6iW3WvKSIgwj4
+        C1IiOhMAJER0KgDYiuhcALAR4YUA0FYEKwAHLq7xoYEI7Bcm4+/JAG08TGMXmE7eOnM10/8X6CQLJtDs
+        z/f+XFndXfVG5CX5yOkv3sGCBQv2n63X+wYN8s1WnAlzdAAAAABJRU5ErkJggg==
+</value>
+  </data>
 </root>
