@@ -51,7 +51,10 @@ Public Class frmCorreo
             clienteSmtp.SendAsync(correo, "MiEnvio01")
 
             'alerta de que se envió el correo
-            If MsgBox("Correo enviado correctamente", MsgBoxStyle.Information, "Aviso") = MsgBoxResult.Ok Then
+            '  MessageBox.Show("No se puede generar el documento PDF.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+
+
+            If MessageBox.Show("Correo enviado correctamente", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information) = MsgBoxResult.Ok Then
                 Me.Close()
             End If
 
