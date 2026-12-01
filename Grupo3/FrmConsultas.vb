@@ -253,8 +253,8 @@ Public Class FrmConsultas
             End If
 
             ' ===== PASO 3: cuenta que envía (REEMPLAZA LOS DOS VALORES) =====
-            Dim remitente As String = "TU_CORREO@gmail.com"         ' <-- AQUÍ tu correo de Gmail
-            Dim clave As String = "TU_CLAVE_DE_APLICACION"          ' <-- AQUÍ la contraseña de aplicación de 16 caracteres (no la normal)
+            Dim remitente As String = "nietonazareno9@gmail.com"         ' <-- AQUÍ tu correo de Gmail
+            Dim clave As String = "agwy yoay tnkm xrry"          ' <-- AQUÍ la contraseña de aplicación de 16 caracteres (no la normal)
 
             ' ===== PASO 4: generar el PDF en la carpeta temporal =====
             rutaPdf = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Ventas." & Date.Now.ToString("dd-MM-yyyy_HH-mm") & ".pdf")
