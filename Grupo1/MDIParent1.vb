@@ -90,7 +90,7 @@ Public Class MDIParent1
         Dim pos As Point = mdiClient.PointToClient(Me.PointToScreen(TableLayoutPanel1.Location))
 
         ' Formulario "fondo" sin bordes que va a contener al panel
-        Fondo = New Form With {
+        fondo = New Form With {
         .FormBorderStyle = FormBorderStyle.None,
         .ShowInTaskbar = False,
         .StartPosition = FormStartPosition.Manual,
@@ -102,14 +102,14 @@ Public Class MDIParent1
 
         ' Pasar el panel al formulario fondo
         Me.Controls.Remove(TableLayoutPanel1)
-        Fondo.Controls.Add(TableLayoutPanel1)
+        fondo.Controls.Add(TableLayoutPanel1)
         TableLayoutPanel1.Location = Point.Empty
 
         ' Si alguien hace clic en él, vuelve al fondo
-        AddHandler Fondo.Activated, Sub() Fondo.SendToBack()
+        AddHandler fondo.Activated, Sub() fondo.SendToBack()
 
-        Fondo.Show()
-        Fondo.SendToBack()
+        fondo.Show()
+        fondo.SendToBack()
     End Sub
 
     Private Sub UsuariosToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles UsuariosToolStripMenuItem.Click
@@ -132,7 +132,7 @@ Public Class MDIParent1
     Private Sub CategoriasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CategoriasToolStripMenuItem.Click
         Dim f As New frm_categorias
         f.MdiParent = Me
-        f.Show
+        f.Show()
 
     End Sub
 
@@ -145,13 +145,13 @@ Public Class MDIParent1
     Private Sub VentasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles VentasToolStripMenuItem.Click
         Dim f As New Ventas
         f.MdiParent = Me
-        f.Show
+        f.Show()
     End Sub
 
     Private Sub ConsultasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles ConsultasToolStripMenuItem.Click
         Dim f As New FrmConsultas
         f.MdiParent = Me
-        f.Show
+        f.Show()
     End Sub
 
     'Private Sub btnsalir_Click(sender As Object, e As EventArgs)
@@ -164,8 +164,8 @@ Public Class MDIParent1
     Private Sub SalirToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles SalirToolStripMenuItem.Click
         Dim i = MessageBox.Show("¿Desea salir del sistema?", "Salir", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
         If i = DialogResult.Yes Then
-            CerrarTodos
-            Close
+            CerrarTodos()
+            Close()
         End If
     End Sub
 
@@ -174,9 +174,9 @@ Public Class MDIParent1
         If i = DialogResult.Yes Then
             rol = Nothing
             usuario = Nothing
-            CerrarTodos
-            Login.Show
-            Close
+            CerrarTodos()
+            Login.Show()
+            Close()
         End If
     End Sub
 
