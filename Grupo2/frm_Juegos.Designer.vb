@@ -193,6 +193,7 @@ Partial Class frm_Juegos
         lblID.Size = New Size(71, 21)
         lblID.TabIndex = 12
         lblID.Text = "Nombre:"
+        lblID.Visible = False
         ' 
         ' Label2
         ' 
