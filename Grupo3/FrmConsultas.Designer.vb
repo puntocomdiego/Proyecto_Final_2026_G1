@@ -311,7 +311,6 @@ Partial Class FrmConsultas
         Controls.Add(DgvListadoVentas)
         MinimizeBox = False
         Name = "FrmConsultas"
-        Text = "FrmConsultas"
         CType(DgvListadoVentas, ComponentModel.ISupportInitialize).EndInit()
         GroupBox1.ResumeLayout(False)
         GroupBox1.PerformLayout()
