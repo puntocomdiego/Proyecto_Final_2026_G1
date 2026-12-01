@@ -1,15 +1,30 @@
 ﻿Imports System.Data.OleDb
+Imports System.Runtime.InteropServices.JavaScript.JSType
+Imports System.Windows.Forms.VisualStyles.VisualStyleElement
+Imports ClosedXML.Excel
+
+'Imports iTextSharp.text
+'Imports iTextSharp.text.pdf
+Imports Microsoft.Office.Interop
 
 Public Class cls_Productos_Datos
+    Private idJuegoSeleccionado As Integer = 0
+    Private rutaImagenOrigen As String = ""
+    Private frm_J As frm_Juegos
+    Private objCat As New cls_categorias_datos()
+
+
     Private Shared ReadOnly ruta As String =
             IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "level_up.accdb")
     Private Shared ReadOnly cadenaConexion As String =
             $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={ruta};"
+    Public Property Portada As String
+
     Public Function ListarJuegos() As DataTable
         Dim dt As New DataTable()
         Using cn As New OleDbConnection(cadenaConexion)
             Dim sql As String =
-            "SELECT codigo, nombre, precio, stock FROM juegos ORDER BY nombre"
+            "SELECT ID, Nombre, ID_Categoria, Precio, Stock, Fecha_Ingreso, Portada FROM juegos ORDER BY nombre"
             Using da As New OleDbDataAdapter(sql, cn)
                 da.Fill(dt)
             End Using
@@ -20,12 +35,17 @@ Public Class cls_Productos_Datos
     Public Function AgregarJuego(p As CLS_PRODUCTOS) As Boolean
         Using cn As New OleDbConnection(cadenaConexion)
             Dim sql As String =
-            "INSERT INTO Productos (descripcion, precio, foto) VALUES (?, ?, ?)"
+            "INSERT INTO juegos (nombre, id_Categoria, precio, stock, fecha_Ingreso, portada) VALUES (?, ?, ?, ?, ?, ?)"
             Using cmd As New OleDbCommand(sql, cn)
+
+                'cmd.Parameters.AddWithValue("?", p.Id)
                 cmd.Parameters.AddWithValue("?", p.Nombre)
+                cmd.Parameters.AddWithValue("?", p.IdCategoria)
                 cmd.Parameters.AddWithValue("?", p.Precio)
                 cmd.Parameters.AddWithValue("?", p.Stock)
-                cmd.Parameters.AddWithValue("?", p.IdCategoria)
+                cmd.Parameters.AddWithValue("?", p.FechaIngreso)
+                cmd.Parameters.AddWithValue("?", p.Portada)
+
                 cn.Open()
                 Return cmd.ExecuteNonQuery() > 0
             End Using
@@ -34,22 +54,37 @@ Public Class cls_Productos_Datos
 
     Public Function ActualizarJuego(p As CLS_PRODUCTOS) As Boolean
         Using cn As New OleDbConnection(cadenaConexion)
-            Dim sql As String =
-            "UPDATE Productos SET descripcion = ?, precio = ?, foto = ? WHERE codigo = ?"
-            Using cmd As New OleDbCommand(sql, cn)
-                cmd.Parameters.AddWithValue("?", p.Nombre)
-                cmd.Parameters.AddWithValue("?", p.Precio)
-                cmd.Parameters.AddWithValue("?", p.Stock)
-                cmd.Parameters.AddWithValue("?", p.Id)
-                cn.Open()
-                Return cmd.ExecuteNonQuery() > 0
-            End Using
+            Dim sql As String = "UPDATE Juegos SET nombre = ?, id_categoria = ?, precio = ?, stock = ?, fecha_Ingreso = ?, portada = ? WHERE id = ?"
+            Try
+
+
+
+
+                Using cmd As New OleDbCommand(sql, cn)
+
+                    cmd.Parameters.AddWithValue("?", p.Nombre)
+                    cmd.Parameters.AddWithValue("?", p.IdCategoria)
+                    cmd.Parameters.AddWithValue("?", p.Precio)
+                    cmd.Parameters.AddWithValue("?", p.Stock)
+                    cmd.Parameters.AddWithValue("?", p.FechaIngreso)
+                    cmd.Parameters.AddWithValue("?", p.Portada)
+                    cmd.Parameters.AddWithValue("?", p.Id)
+                    cn.Open()
+                    Return cmd.ExecuteNonQuery() > 0
+                End Using
+
+            Catch ex As Exception
+                MsgBox("Error al actualizar el juego: " & ex.Message, MsgBoxStyle.Critical, "Error")
+                Return False
+            End Try
+
+
         End Using
     End Function
 
     Public Function EliminarJuego(codigo As Integer) As Boolean
         Using cn As New OleDbConnection(cadenaConexion)
-            Dim sql As String = "DELETE FROM Productos WHERE codigo = ?"
+            Dim sql As String = "DELETE * FROM juegos WHERE id = ?"
             Using cmd As New OleDbCommand(sql, cn)
                 cmd.Parameters.AddWithValue("?", codigo)
                 cn.Open()
@@ -70,9 +105,9 @@ Public Class cls_Productos_Datos
                             .Id = Convert.ToInt32(reader("codigo")),
                             .Nombre = reader("descripcion").ToString(),
                             .Precio = Convert.ToDouble(reader("precio")),
-                            .Stock = Convert.ToInt32(reader("stock")),
-                            .IdCategoria = Convert.ToInt32(reader("id_categoria"))
-                        }
+                            .Stock = Convert.ToInt32(reader("stock"))}
+                        '.IdCategoria = Convert.ToInt32(reader("id_categoria"))
+
                     Else
                         Return Nothing
                     End If
@@ -81,6 +116,38 @@ Public Class cls_Productos_Datos
         End Using
 
     End Function
+
+    Public Function GetColumnasSize(ByVal dg As DataGridView) As Single()
+        Dim values As Single() = New Single(dg.ColumnCount - 1) {}
+        For i As Integer = 0 To dg.ColumnCount - 1
+            values(i) = CSng(dg.Columns(i).Width)
+        Next
+        Return values
+    End Function
+
+
+
+    Public Sub ExportarAExcel(dt As DataTable, rutaDestino As String)
+
+        Try
+            Using wb As New XLWorkbook()
+                wb.Worksheets.Add(dt, "Juegos")
+                wb.SaveAs(rutaDestino)
+            End Using
+            MessageBox.Show("Datos exportados a Excel correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        Catch ex As Exception
+            MessageBox.Show("Error al exportar a Excel: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+
+
+    End Sub
+
+
+
+    ' Llena el ComboBox llamando a la clase del formulario de mi amigo
+
+
+
 
     '' ---------- CATEGORÍAS ----------
 

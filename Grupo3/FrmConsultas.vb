@@ -42,6 +42,25 @@ Public Class FrmConsultas
     ' ==========================================================
     Public Function ExportarPDF(ByVal dgv As DataGridView, ByVal filename As String, Optional ByVal mostrarMensaje As Boolean = True) As Boolean
 
+    Public Sub ExportarPDF(ByVal dgv As DataGridView, ByVal filename As String)
+        Dim pdfTable As New PdfPTable(dgv.ColumnCount)
+        pdfTable.DefaultCell.Padding = 3
+        pdfTable.WidthPercentage = 100
+        pdfTable.HorizontalAlignment = Element.ALIGN_LEFT
+        ' Agregar encabezados de columna
+        For Each column As DataGridViewColumn In dgv.Columns
+            Dim cell As New PdfPCell(New Phrase(column.HeaderText))
+            cell.BackgroundColor = New Proyecto_Final_2026_G1.iTextSharp.text.BaseColor(240, 240, 240) ' Color de fondo gris claro
+            pdfTable.AddCell(cell)
+        Next
+        ' Agregar filas de datos
+        For Each row As DataGridViewRow In dgv.Rows
+            For Each cell As DataGridViewCell In row.Cells
+                pdfTable.AddCell(cell.Value.ToString())
+            Next
+        Next
+
+    End Sub
 
 
         Try

@@ -1,5 +1,5 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
-Partial Class SPLASH
+Partial Class frmSplash
     Inherits System.Windows.Forms.Form
 
     'Form reemplaza a Dispose para limpiar la lista de componentes.
@@ -23,27 +23,33 @@ Partial Class SPLASH
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         components = New ComponentModel.Container()
+        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmSplash))
         lblTitulo = New Label()
         pgr = New ProgressBar()
         Timer1 = New Timer(components)
         lblPorcentaje = New Label()
         lblEstado = New Label()
+        PictureBox1 = New PictureBox()
+        CType(PictureBox1, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' lblTitulo
         ' 
         lblTitulo.AutoSize = True
-        lblTitulo.Font = New Font("News701 BT", 48F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
-        lblTitulo.Location = New Point(32, 75)
+        lblTitulo.BackColor = Color.Black
+        lblTitulo.Font = New Font("Segoe UI Black", 48F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
+        lblTitulo.ForeColor = Color.White
+        lblTitulo.Location = New Point(30, 60)
         lblTitulo.Name = "lblTitulo"
-        lblTitulo.Size = New Size(327, 78)
+        lblTitulo.Size = New Size(308, 86)
         lblTitulo.TabIndex = 0
         lblTitulo.Text = "Level Up"
+        lblTitulo.Visible = False
         ' 
         ' pgr
         ' 
         pgr.ForeColor = SystemColors.GradientActiveCaption
-        pgr.Location = New Point(118, 196)
+        pgr.Location = New Point(123, 227)
         pgr.Name = "pgr"
         pgr.Size = New Size(151, 23)
         pgr.TabIndex = 1
@@ -54,10 +60,10 @@ Partial Class SPLASH
         ' lblPorcentaje
         ' 
         lblPorcentaje.AutoSize = True
-        lblPorcentaje.Font = New Font("Segoe UI", 12F, FontStyle.Bold Or FontStyle.Italic, GraphicsUnit.Point, CByte(0))
-        lblPorcentaje.Location = New Point(178, 172)
+        lblPorcentaje.Font = New Font("Segoe UI", 9F, FontStyle.Bold Or FontStyle.Italic, GraphicsUnit.Point, CByte(0))
+        lblPorcentaje.Location = New Point(190, 209)
         lblPorcentaje.Name = "lblPorcentaje"
-        lblPorcentaje.Size = New Size(33, 21)
+        lblPorcentaje.Size = New Size(24, 15)
         lblPorcentaje.TabIndex = 3
         lblPorcentaje.Text = "0%"
         lblPorcentaje.TextAlign = ContentAlignment.TopCenter
@@ -65,27 +71,39 @@ Partial Class SPLASH
         ' lblEstado
         ' 
         lblEstado.AutoSize = True
-        lblEstado.Font = New Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
+        lblEstado.Font = New Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         lblEstado.Location = New Point(1, 261)
         lblEstado.Name = "lblEstado"
-        lblEstado.Size = New Size(21, 20)
+        lblEstado.Size = New Size(16, 15)
         lblEstado.TabIndex = 4
         lblEstado.Text = "..."
         ' 
-        ' SPLASH
+        ' PictureBox1
+        ' 
+        PictureBox1.Image = CType(resources.GetObject("PictureBox1.Image"), Image)
+        PictureBox1.Location = New Point(1, -1)
+        PictureBox1.Name = "PictureBox1"
+        PictureBox1.Size = New Size(397, 207)
+        PictureBox1.SizeMode = PictureBoxSizeMode.Zoom
+        PictureBox1.TabIndex = 5
+        PictureBox1.TabStop = False
+        ' 
+        ' frmSplash
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ActiveCaption
         ClientSize = New Size(398, 280)
+        Controls.Add(PictureBox1)
         Controls.Add(lblEstado)
         Controls.Add(lblPorcentaje)
         Controls.Add(pgr)
         Controls.Add(lblTitulo)
         FormBorderStyle = FormBorderStyle.None
-        Name = "SPLASH"
+        Name = "frmSplash"
         StartPosition = FormStartPosition.CenterScreen
         Text = "SPLASH"
+        CType(PictureBox1, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
         PerformLayout()
     End Sub
@@ -95,4 +113,5 @@ Partial Class SPLASH
     Friend WithEvents Timer1 As Timer
     Friend WithEvents lblPorcentaje As Label
     Friend WithEvents lblEstado As Label
+    Friend WithEvents PictureBox1 As PictureBox
 End Class
