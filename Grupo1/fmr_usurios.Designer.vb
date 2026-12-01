@@ -308,7 +308,7 @@ Partial Class fmr_usurios
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ActiveCaption
-        ClientSize = New Size(1413, 597)
+        ClientSize = New Size(1354, 597)
         Controls.Add(btnsalir)
         Controls.Add(txtbuscar)
         Controls.Add(picfoto)
@@ -320,8 +320,9 @@ Partial Class fmr_usurios
         FormBorderStyle = FormBorderStyle.SizableToolWindow
         Icon = CType(resources.GetObject("$this.Icon"), Icon)
         Margin = New Padding(3, 2, 3, 2)
+        MaximizeBox = False
         Name = "fmr_usurios"
-        Text = "Ingrese nombre de usuario y contraseña"
+        Text = "informacion sobre usuarios"
         gbx_usuarioinfo.ResumeLayout(False)
         gbx_usuarioinfo.PerformLayout()
         CType(picfoto, ComponentModel.ISupportInitialize).EndInit()

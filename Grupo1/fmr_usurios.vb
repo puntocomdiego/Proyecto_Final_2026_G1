@@ -1,5 +1,4 @@
 ﻿
-
 Public Class fmr_usurios
 
 
@@ -38,16 +37,19 @@ Public Class fmr_usurios
 
 
     Private Sub MostrarFoto(ruta As String)
+        Dim marco As String = Application.StartupPath & "marco.png"
+
         Try
             If Not String.IsNullOrEmpty(ruta) AndAlso IO.File.Exists(ruta) Then
                 Using fs As New IO.FileStream(ruta, IO.FileMode.Open, IO.FileAccess.Read)
                     picfoto.Image = Image.FromStream(fs)
                 End Using
             Else
-                picfoto.Image = Nothing
+                picfoto.Image = Image.FromFile(marco)
+
             End If
         Catch
-            picfoto.Image = Nothing
+            picfoto.Image = Image.FromFile(marco)
         End Try
     End Sub
 
@@ -85,8 +87,7 @@ Public Class fmr_usurios
     Private Sub fmr_usurios_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         ConfigurarGrilla()
         MostrarUsuarios(datos.Listar())
-
-
+        AplicarEstiloGrilla(dgvusuarios)
 
 
 
@@ -234,6 +235,10 @@ Public Class fmr_usurios
     End Sub
 
     Private Sub dgvusuarios_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvusuarios.CellContentClick
+
+    End Sub
+
+    Private Sub picfoto_Click(sender As Object, e As EventArgs) Handles picfoto.Click
 
     End Sub
 End Class
