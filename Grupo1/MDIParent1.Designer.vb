@@ -37,7 +37,19 @@ Partial Class MDIParent1
         StatusStrip = New StatusStrip()
         lblInformacion = New ToolStripStatusLabel()
         ToolTip = New ToolTip(components)
-        SalirToolStripMenuItem = New ToolStripMenuItem()
+        TableLayoutPanel1 = New TableLayoutPanel()
+        PictureBox12 = New PictureBox()
+        PictureBox11 = New PictureBox()
+        PictureBox10 = New PictureBox()
+        PictureBox9 = New PictureBox()
+        PictureBox8 = New PictureBox()
+        PictureBox7 = New PictureBox()
+        PictureBox6 = New PictureBox()
+        PictureBox5 = New PictureBox()
+        PictureBox4 = New PictureBox()
+        PictureBox2 = New PictureBox()
+        PictureBox1 = New PictureBox()
+        PictureBox3 = New PictureBox()
         MenuStrip.SuspendLayout()
         StatusStrip.SuspendLayout()
         TableLayoutPanel1.SuspendLayout()
@@ -68,7 +80,7 @@ Partial Class MDIParent1
         ' 
         ' ABREMEÇToolStripMenuItem
         ' 
-        ABREMEÇToolStripMenuItem.DropDownItems.AddRange(New ToolStripItem() {UsuariosToolStripMenuItem, CategoriasToolStripMenuItem, JuegosToolStripMenuItem, VentasToolStripMenuItem, ConsultasToolStripMenuItem, SalirToolStripMenuItem})
+        ABREMEÇToolStripMenuItem.DropDownItems.AddRange(New ToolStripItem() {UsuariosToolStripMenuItem, CategoriasToolStripMenuItem, JuegosToolStripMenuItem, VentasToolStripMenuItem, ConsultasToolStripMenuItem, CerrarSesionToolStripMenuItem, SalirToolStripMenuItem})
         ABREMEÇToolStripMenuItem.Font = New Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         ABREMEÇToolStripMenuItem.Name = "ABREMEÇToolStripMenuItem"
         ABREMEÇToolStripMenuItem.Size = New Size(62, 25)
@@ -77,31 +89,31 @@ Partial Class MDIParent1
         ' UsuariosToolStripMenuItem
         ' 
         UsuariosToolStripMenuItem.Name = "UsuariosToolStripMenuItem"
-        UsuariosToolStripMenuItem.Size = New Size(180, 26)
+        UsuariosToolStripMenuItem.Size = New Size(172, 26)
         UsuariosToolStripMenuItem.Text = "Usuarios"
         ' 
         ' CategoriasToolStripMenuItem
         ' 
         CategoriasToolStripMenuItem.Name = "CategoriasToolStripMenuItem"
-        CategoriasToolStripMenuItem.Size = New Size(180, 26)
+        CategoriasToolStripMenuItem.Size = New Size(172, 26)
         CategoriasToolStripMenuItem.Text = "Categorias"
         ' 
         ' JuegosToolStripMenuItem
         ' 
         JuegosToolStripMenuItem.Name = "JuegosToolStripMenuItem"
-        JuegosToolStripMenuItem.Size = New Size(180, 26)
+        JuegosToolStripMenuItem.Size = New Size(172, 26)
         JuegosToolStripMenuItem.Text = "Juegos"
         ' 
         ' VentasToolStripMenuItem
         ' 
         VentasToolStripMenuItem.Name = "VentasToolStripMenuItem"
-        VentasToolStripMenuItem.Size = New Size(180, 26)
+        VentasToolStripMenuItem.Size = New Size(172, 26)
         VentasToolStripMenuItem.Text = "Ventas"
         ' 
         ' ConsultasToolStripMenuItem
         ' 
         ConsultasToolStripMenuItem.Name = "ConsultasToolStripMenuItem"
-        ConsultasToolStripMenuItem.Size = New Size(180, 26)
+        ConsultasToolStripMenuItem.Size = New Size(172, 26)
         ConsultasToolStripMenuItem.Text = "Consultas"
         ' 
         ' CerrarSesionToolStripMenuItem
@@ -295,12 +307,6 @@ Partial Class MDIParent1
         PictureBox3.TabIndex = 2
         PictureBox3.TabStop = False
         ' 
-        ' SalirToolStripMenuItem
-        ' 
-        SalirToolStripMenuItem.Name = "SalirToolStripMenuItem"
-        SalirToolStripMenuItem.Size = New Size(180, 26)
-        SalirToolStripMenuItem.Text = "Salir"
-        ' 
         ' MDIParent1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -353,6 +359,20 @@ Partial Class MDIParent1
     Friend WithEvents JuegosToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents VentasToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents ConsultasToolStripMenuItem As ToolStripMenuItem
+    Friend WithEvents CerrarSesionToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents SalirToolStripMenuItem As ToolStripMenuItem
+    Friend WithEvents TableLayoutPanel1 As TableLayoutPanel
+    Friend WithEvents PictureBox3 As PictureBox
+    Friend WithEvents PictureBox12 As PictureBox
+    Friend WithEvents PictureBox11 As PictureBox
+    Friend WithEvents PictureBox10 As PictureBox
+    Friend WithEvents PictureBox9 As PictureBox
+    Friend WithEvents PictureBox8 As PictureBox
+    Friend WithEvents PictureBox7 As PictureBox
+    Friend WithEvents PictureBox6 As PictureBox
+    Friend WithEvents PictureBox5 As PictureBox
+    Friend WithEvents PictureBox4 As PictureBox
+    Friend WithEvents PictureBox2 As PictureBox
+    Friend WithEvents PictureBox1 As PictureBox
 
 End Class

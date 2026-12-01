@@ -180,7 +180,17 @@ Public Class MDIParent1
         End If
     End Sub
 
-    Private Sub SalirToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles SalirToolStripMenuItem.Click
-        Me.Close()
+    Private Sub CerrarTodos()
+        For Each ChildForm In MdiChildren
+            ChildForm.Close()
+        Next
+    End Sub
+
+    Private Sub StatusStrip_ItemClicked(sender As Object, e As ToolStripItemClickedEventArgs)
+
+    End Sub
+
+    Private Sub PictureBox3_Click(sender As Object, e As EventArgs)
+
     End Sub
 End Class
