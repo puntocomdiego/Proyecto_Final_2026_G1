@@ -213,9 +213,9 @@ Partial Class FrmConsultas
         BtnCerrar.BackColor = SystemColors.GradientActiveCaption
         BtnCerrar.FlatStyle = FlatStyle.Popup
         BtnCerrar.ForeColor = SystemColors.ControlText
-        BtnCerrar.Location = New Point(1324, 568)
+        BtnCerrar.Location = New Point(1232, 559)
         BtnCerrar.Name = "BtnCerrar"
-        BtnCerrar.Size = New Size(80, 35)
+        BtnCerrar.Size = New Size(175, 50)
         BtnCerrar.TabIndex = 15
         BtnCerrar.Text = "X"
         BtnCerrar.UseVisualStyleBackColor = False
