@@ -57,6 +57,7 @@ Partial Class Login
         txtUsuario.Name = "txtUsuario"
         txtUsuario.Size = New Size(245, 23)
         txtUsuario.TabIndex = 1
+        txtUsuario.Text = "admin"
         ' 
         ' txtContraseña
         ' 
@@ -65,6 +66,7 @@ Partial Class Login
         txtContraseña.PasswordChar = "*"c
         txtContraseña.Size = New Size(245, 23)
         txtContraseña.TabIndex = 2
+        txtContraseña.Text = "admin123"
         ' 
         ' btnIniciarSesion
         ' 
