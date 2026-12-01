@@ -22,6 +22,7 @@ Partial Class Login
     'No lo modifique con el editor de código.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
+        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Login))
         lblUsuario = New Label()
         lblContrasena = New Label()
         txtUsuario = New TextBox()
@@ -121,6 +122,7 @@ Partial Class Login
         Controls.Add(txtUsuario)
         Controls.Add(lblContrasena)
         Controls.Add(lblUsuario)
+        Icon = CType(resources.GetObject("$this.Icon"), Icon)
         MaximizeBox = False
         Name = "Login"
         StartPosition = FormStartPosition.CenterScreen
