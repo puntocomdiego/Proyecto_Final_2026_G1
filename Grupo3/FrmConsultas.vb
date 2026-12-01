@@ -34,13 +34,13 @@ Public Class FrmConsultas
         Dim rutaCompleta As String = System.IO.Path.Combine(rutaCarpeta, nombreArchivo)    ' carpeta + nombre (ya trae fecha, hora y .pdf)
 
         ' ===== PASO 4: exportar lo que muestra la tabla (ya filtrado) =====
-        ExportarPDF(DgvListadoVentas, rutaCompleta)
+        ExportaraPDF(DgvListadoVentas, rutaCompleta)
     End Sub
 
     ' ==========================================================
     '  Escribe el contenido de un DataGridView en un archivo PDF
     ' ==========================================================
-    Public Function ExportarPDF(ByVal dgv As DataGridView, ByVal filename As String, Optional ByVal mostrarMensaje As Boolean = True) As Boolean
+    Public Function ExportaraPDF(ByVal dgv As DataGridView, ByVal filename As String, Optional ByVal mostrarMensaje As Boolean = True) As Boolean
 
     Public Sub ExportarPDF(ByVal dgv As DataGridView, ByVal filename As String)
         Dim pdfTable As New PdfPTable(dgv.ColumnCount)
@@ -279,7 +279,7 @@ Public Class FrmConsultas
 
             ' ===== PASO 4: generar el PDF en la carpeta temporal =====
             rutaPdf = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Ventas." & Date.Now.ToString("dd-MM-yyyy_HH-mm") & ".pdf")
-            If Not ExportarPDF(DgvListadoVentas, rutaPdf, False) Then Return    ' False = sin cartel de "exportado"; si falló, ya avisó y se corta
+            If Not ExportaraPDF(DgvListadoVentas, rutaPdf, False) Then Return    ' False = sin cartel de "exportado"; si falló, ya avisó y se corta
 
             BtnEnviar.Enabled = False                           ' evita doble clic mientras se envía
 
