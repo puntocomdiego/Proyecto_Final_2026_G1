@@ -43,6 +43,8 @@ Partial Class FrmConsultas
         RadioButton3 = New RadioButton()
         RadioButton2 = New RadioButton()
         RadioButton1 = New RadioButton()
+        ProgressBar1 = New ProgressBar()
+        LblEnviandoMail = New Label()
         CType(DgvListadoVentas, ComponentModel.ISupportInitialize).BeginInit()
         GroupBox1.SuspendLayout()
         SuspendLayout()
@@ -110,7 +112,7 @@ Partial Class FrmConsultas
         BtnEnviar.BackColor = SystemColors.GradientActiveCaption
         BtnEnviar.FlatStyle = FlatStyle.Popup
         BtnEnviar.Font = New Font("Segoe UI", 15.75F)
-        BtnEnviar.Location = New Point(392, 358)
+        BtnEnviar.Location = New Point(392, 296)
         BtnEnviar.Name = "BtnEnviar"
         BtnEnviar.Size = New Size(175, 50)
         BtnEnviar.TabIndex = 4
@@ -123,7 +125,7 @@ Partial Class FrmConsultas
         BtnCancelar.BackColor = SystemColors.GradientActiveCaption
         BtnCancelar.FlatStyle = FlatStyle.Popup
         BtnCancelar.Font = New Font("Segoe UI", 15.75F)
-        BtnCancelar.Location = New Point(749, 358)
+        BtnCancelar.Location = New Point(754, 296)
         BtnCancelar.Name = "BtnCancelar"
         BtnCancelar.Size = New Size(175, 50)
         BtnCancelar.TabIndex = 5
@@ -134,7 +136,7 @@ Partial Class FrmConsultas
         ' TxtCorreo
         ' 
         TxtCorreo.Font = New Font("Segoe UI", 16.2F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        TxtCorreo.Location = New Point(185, 271)
+        TxtCorreo.Location = New Point(185, 231)
         TxtCorreo.Name = "TxtCorreo"
         TxtCorreo.Size = New Size(970, 43)
         TxtCorreo.TabIndex = 6
@@ -285,12 +287,35 @@ Partial Class FrmConsultas
         RadioButton1.Text = "Fecha"
         RadioButton1.UseVisualStyleBackColor = True
         ' 
+        ' ProgressBar1
+        ' 
+        ProgressBar1.Location = New Point(185, 439)
+        ProgressBar1.Name = "ProgressBar1"
+        ProgressBar1.Size = New Size(968, 50)
+        ProgressBar1.TabIndex = 18
+        ProgressBar1.Visible = False
+        ' 
+        ' LblEnviandoMail
+        ' 
+        LblEnviandoMail.AutoSize = True
+        LblEnviandoMail.BackColor = Color.White
+        LblEnviandoMail.FlatStyle = FlatStyle.Popup
+        LblEnviandoMail.Font = New Font("Segoe UI", 12F)
+        LblEnviandoMail.Location = New Point(595, 378)
+        LblEnviandoMail.Name = "LblEnviandoMail"
+        LblEnviandoMail.Size = New Size(136, 28)
+        LblEnviandoMail.TabIndex = 19
+        LblEnviandoMail.Text = "Enviando Mail"
+        LblEnviandoMail.Visible = False
+        ' 
         ' FrmConsultas
         ' 
         AutoScaleDimensions = New SizeF(8F, 20F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ActiveCaption
         ClientSize = New Size(1438, 621)
+        Controls.Add(LblEnviandoMail)
+        Controls.Add(ProgressBar1)
         Controls.Add(GroupBox1)
         Controls.Add(BtnOk)
         Controls.Add(Label5)
@@ -339,4 +364,6 @@ Partial Class FrmConsultas
     Friend WithEvents RadioButton3 As RadioButton
     Friend WithEvents RadioButton2 As RadioButton
     Friend WithEvents RadioButton1 As RadioButton
+    Friend WithEvents ProgressBar1 As ProgressBar
+    Friend WithEvents LblEnviandoMail As Label
 End Class

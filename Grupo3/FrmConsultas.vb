@@ -235,6 +235,8 @@ Public Class FrmConsultas
     Private Sub RestaurarVistaPrincipal()
         ' oculta lo del correo, limpia la dirección escrita y muestra de nuevo la tabla y los botones de exportar
 
+        ProgressBar1.Visible = False
+        LblEnviandoMail.Visible = False
         BtnEnviar.Visible = False
         BtnCancelar.Visible = False
         TxtCorreo.Visible = False
@@ -299,6 +301,12 @@ Public Class FrmConsultas
                     clienteSmtp.Send(correo)                                ' envía el correo
                 End Using
             End Using                                                       ' al cerrar, libera el adjunto
+
+            For i = 0 To 100
+                ProgressBar1.Value = i
+                LblEnviandoMail.Text = "Enviando correo... " & i.ToString & "%"
+                Application.DoEvents()
+            Next
 
             MessageBox.Show("Correo enviado correctamente.", "Envío de correo", MessageBoxButtons.OK, MessageBoxIcon.Information)
             RestaurarVistaPrincipal()                                       ' vuelve a mostrar la tabla y los botones
@@ -437,6 +445,8 @@ Public Class FrmConsultas
     End Sub
 
     Private Sub BtnCorreo_Click(sender As Object, e As EventArgs) Handles BtnCorreo.Click
+        ProgressBar1.Visible = True
+        LblEnviandoMail.Visible = True
         BtnEnviar.Visible = True
         BtnCancelar.Visible = True
         TxtCorreo.Visible = True
