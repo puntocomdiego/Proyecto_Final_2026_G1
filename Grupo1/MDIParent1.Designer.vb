@@ -319,6 +319,7 @@ Partial Class MDIParent1
         Controls.Add(StatusStrip)
         Controls.Add(TableLayoutPanel1)
         DoubleBuffered = True
+        Icon = CType(resources.GetObject("$this.Icon"), Icon)
         IsMdiContainer = True
         MainMenuStrip = MenuStrip
         Margin = New Padding(4, 3, 4, 3)
