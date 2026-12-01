@@ -79,20 +79,37 @@ Public Class MDIParent1
 
     Private m_ChildFormNumber As Integer
 
-    Private Sub ADMINISTRADORToolStripMenuItem_Click(sender As Object, e As EventArgs)
-
-    End Sub
+    Private fondo As Form
 
     Private Sub MDIParent1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        lblInformacion.Text = "Usuario: " & usuario & " | " & "Rol: " & rol
 
-    End Sub
+        Dim mdiClient As MdiClient = Me.Controls.OfType(Of MdiClient)().First()
 
-    Private Sub VENDEDORToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles VENDEDORToolStripMenuItem.Click
+        ' Posición actual del panel, relativa al área MDI
+        Dim pos As Point = mdiClient.PointToClient(Me.PointToScreen(TableLayoutPanel1.Location))
 
-    End Sub
+        ' Formulario "fondo" sin bordes que va a contener al panel
+        Fondo = New Form With {
+        .FormBorderStyle = FormBorderStyle.None,
+        .ShowInTaskbar = False,
+        .StartPosition = FormStartPosition.Manual,
+        .MdiParent = Me,
+        .BackColor = mdiClient.BackColor,
+        .Size = TableLayoutPanel1.Size,
+        .Location = pos
+    }
 
-    Private Sub ABREMEÇToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles ABREMEÇToolStripMenuItem.Click
+        ' Pasar el panel al formulario fondo
+        Me.Controls.Remove(TableLayoutPanel1)
+        Fondo.Controls.Add(TableLayoutPanel1)
+        TableLayoutPanel1.Location = Point.Empty
 
+        ' Si alguien hace clic en él, vuelve al fondo
+        AddHandler Fondo.Activated, Sub() Fondo.SendToBack()
+
+        Fondo.Show()
+        Fondo.SendToBack()
     End Sub
 
     Private Sub UsuariosToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles UsuariosToolStripMenuItem.Click
@@ -109,12 +126,13 @@ Public Class MDIParent1
         f.Show()
 
 
+
     End Sub
 
     Private Sub CategoriasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CategoriasToolStripMenuItem.Click
         Dim f As New frm_categorias
         f.MdiParent = Me
-        f.Show()
+        f.Show
 
     End Sub
 
@@ -122,25 +140,43 @@ Public Class MDIParent1
         Dim f As New frm_Juegos
         f.MdiParent = Me
         f.Show()
-
     End Sub
 
     Private Sub VentasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles VentasToolStripMenuItem.Click
         Dim f As New Ventas
         f.MdiParent = Me
-        f.Show()
+        f.Show
     End Sub
 
     Private Sub ConsultasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles ConsultasToolStripMenuItem.Click
         Dim f As New FrmConsultas
         f.MdiParent = Me
-        f.Show()
+        f.Show
     End Sub
 
-    Private Sub btnsalir_Click(sender As Object, e As EventArgs)
+    'Private Sub btnsalir_Click(sender As Object, e As EventArgs)
+    '    Dim i = MessageBox.Show("¿Desea salir del sistema?", "Salir", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+    '    If i = DialogResult.Yes Then
+    '        Close()
+    '    End If
+    'End Sub
+
+    Private Sub SalirToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles SalirToolStripMenuItem.Click
         Dim i = MessageBox.Show("¿Desea salir del sistema?", "Salir", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
         If i = DialogResult.Yes Then
-            Close()
+            CerrarTodos
+            Close
+        End If
+    End Sub
+
+    Private Sub CerrarSesionToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CerrarSesionToolStripMenuItem.Click
+        Dim i = MessageBox.Show("¿Desea cerrar sesión? Cerrará sesión pero los cambios seran guardados.", "Salir", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+        If i = DialogResult.Yes Then
+            rol = Nothing
+            usuario = Nothing
+            CerrarTodos
+            Login.Show
+            Close
         End If
     End Sub
 
