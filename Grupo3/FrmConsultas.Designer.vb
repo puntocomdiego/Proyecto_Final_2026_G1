@@ -22,6 +22,7 @@ Partial Class FrmConsultas
     'No lo modifique con el editor de código.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
+        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(FrmConsultas))
         BtnPDF = New Button()
         BtnExcel = New Button()
         BtnCorreo = New Button()
@@ -298,7 +299,7 @@ Partial Class FrmConsultas
         ' LblEnviandoMail
         ' 
         LblEnviandoMail.AutoSize = True
-        LblEnviandoMail.BackColor = Color.White
+        LblEnviandoMail.BackColor = SystemColors.ActiveCaption
         LblEnviandoMail.FlatStyle = FlatStyle.Popup
         LblEnviandoMail.Font = New Font("Segoe UI", 12F)
         LblEnviandoMail.Location = New Point(595, 378)
@@ -334,8 +335,10 @@ Partial Class FrmConsultas
         Controls.Add(BtnCancelar)
         Controls.Add(BtnEnviar)
         Controls.Add(DgvListadoVentas)
+        Icon = CType(resources.GetObject("$this.Icon"), Icon)
         MinimizeBox = False
         Name = "FrmConsultas"
+        Text = "Consultas de ventas"
         CType(DgvListadoVentas, ComponentModel.ISupportInitialize).EndInit()
         GroupBox1.ResumeLayout(False)
         GroupBox1.PerformLayout()
