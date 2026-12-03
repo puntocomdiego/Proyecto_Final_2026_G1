@@ -3,6 +3,7 @@ Public Class fmr_usurios
 
 
 
+
     Private modo As String = ""
 
     '████████╗██╗   ██╗███╗   ██╗██████╗
@@ -100,15 +101,19 @@ Public Class fmr_usurios
     End Sub
 
     Private Sub btnmodificar_Click(sender As Object, e As EventArgs) Handles btnmodificar.Click ''''''''''''''
-
+        If MessageBox.Show("¿desea modificar el usuario?", "Confirmar",
+                           MessageBoxButtons.YesNo) = DialogResult.No Then Exit Sub
 
         Try
             Dim u As New clase_usuario(txtnombre.Text.Trim(), txtapellido.Text.Trim(), txtnomusuario.Text.Trim(), txtcontra.Text, Date.Now, rutaFoto, cmbtipo.SelectedItem.ToString())
 
 
             u.Id = Integer.Parse(dgvusuarios.CurrentRow.Cells("id").Value.ToString())
+
             If datos.Modificar(u) Then MostrarUsuarios(datos.Listar())
+
             MessageBox.Show("se pudo modificar el usuario con exito")
+
         Catch ex As Exception
             MessageBox.Show("No se pudo modificar el usuario" & ex.Message)
         End Try
@@ -167,12 +172,18 @@ Public Class fmr_usurios
 
 
     Private Sub btnfoto_Click(sender As Object, e As EventArgs) Handles btnfoto.Click
-        ofdfoto.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
-        If ofdfoto.ShowDialog() = DialogResult.OK Then
-            rutaFoto = ofdfoto.FileName
-            MostrarFoto(rutaFoto)
-        End If
+        Try
 
+
+
+            ofdfoto.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            If ofdfoto.ShowDialog() = DialogResult.OK Then
+                rutaFoto = ofdfoto.FileName
+                MostrarFoto(rutaFoto)
+            End If
+        Catch ex As Exception
+            MessageBox.Show("Ha ocurrido un error: " & ex.Message)
+        End Try
     End Sub
 
 
@@ -238,7 +249,8 @@ Public Class fmr_usurios
 
     End Sub
 
-    Private Sub picfoto_Click(sender As Object, e As EventArgs) Handles picfoto.Click
 
-    End Sub
+
+
+
 End Class
