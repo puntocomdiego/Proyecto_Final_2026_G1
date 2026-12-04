@@ -3,10 +3,15 @@ Imports System.Net
 Imports System.Net.Mail
 Imports System.Windows.Forms.VisualStyles.VisualStyleElement
 Imports ClosedXML.Excel
-Imports iTextSharp.text
-Imports iTextSharp.text.Actions
-Imports iTextSharp.text.pdf
+
+
+Imports System.IO
+Imports iText = iTextSharp.text
+Imports iTextPdf = iTextSharp.text.pdf
+
 Imports Excel = Microsoft.Office.Interop.Excel
+Imports iTextSharp.text.pdf
+Imports iTextSharp.text
 Public Class FrmConsultas
     Dim cn As New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Ruta)
     Dim dtventas As New DataTable
@@ -18,7 +23,7 @@ Public Class FrmConsultas
     Private Sub BtnPdf_Click(sender As Object, e As EventArgs) Handles BtnPDF.Click    ' <-- cambia BtnPdf por el nombre real de tu botón
 
         ' ===== PASO 1: ruta y nombre del archivo (REEMPLAZA LA CARPETA) =====
-        Dim rutaCarpeta As String = "S:\pf\bin\Debug\net8.0-windows"     ' <-- AQUÍ pones tu carpeta
+        Dim rutaCarpeta As String = My.Application.Info.DirectoryPath    ' <-- AQUÍ pones tu carpeta
         Dim nombreArchivo As String = "Ventas." & Date.Now.ToString("dd-MM-yyyy_HH-mm") & ".pdf"    ' nombre con fecha y hora del clic
 
         ' ===== PASO 2: validar que haya algo para exportar =====
@@ -42,42 +47,23 @@ Public Class FrmConsultas
     ' ==========================================================
     Public Function ExportaraPDF(ByVal dgv As DataGridView, ByVal filename As String, Optional ByVal mostrarMensaje As Boolean = True) As Boolean
 
-    Public Sub ExportarPDF(ByVal dgv As DataGridView, ByVal filename As String)
-        Dim pdfTable As New PdfPTable(dgv.ColumnCount)
-        pdfTable.DefaultCell.Padding = 3
-        pdfTable.WidthPercentage = 100
-        pdfTable.HorizontalAlignment = Element.ALIGN_LEFT
-        ' Agregar encabezados de columna
-        For Each column As DataGridViewColumn In dgv.Columns
-            Dim cell As New PdfPCell(New Phrase(column.HeaderText))
-            cell.BackgroundColor = New Proyecto_Final_2026_G1.iTextSharp.text.BaseColor(240, 240, 240) ' Color de fondo gris claro
-            pdfTable.AddCell(cell)
-        Next
-        ' Agregar filas de datos
-        For Each row As DataGridViewRow In dgv.Rows
-            For Each cell As DataGridViewCell In row.Cells
-                pdfTable.AddCell(cell.Value.ToString())
-            Next
-        Next
-
-    End Sub
 
 
         Try
             ' ===== PASO 1: crear el documento (hoja A4 con márgenes de 30) =====
-            Dim doc As New iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 30, 30, 30, 30)
+            Dim doc As New Global.iTextSharp.text.Document(Global.iTextSharp.text.PageSize.A4, 30, 30, 30, 30)
 
             Using fs As New System.IO.FileStream(filename, System.IO.FileMode.Create)    ' crea (o reemplaza) el archivo en la ruta
                 PdfWriter.GetInstance(doc, fs)              ' conecta el documento con el archivo
                 doc.Open()                                  ' abre el documento para poder escribir
 
                 ' ===== PASO 2: título y fecha de exportación =====
-                Dim fuenteTitulo As iTextSharp.text.Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16)    ' letra del título
+                Dim fuenteTitulo As Global.iTextSharp.text.Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16)    ' letra del título
                 Dim titulo As New Paragraph("Listado de ventas", fuenteTitulo)
                 titulo.Alignment = Element.ALIGN_CENTER     ' centrado
                 doc.Add(titulo)                             ' se agrega al documento
 
-                Dim fuenteFecha As iTextSharp.text.Font = FontFactory.GetFont(FontFactory.HELVETICA, 9)           ' letra más chica
+                Dim fuenteFecha As Global.iTextSharp.text.Font = FontFactory.GetFont(FontFactory.HELVETICA, 9)           ' letra más chica
                 Dim fechaExp As New Paragraph("Exportado el " & Date.Now.ToString("dd/MM/yyyy HH:mm"), fuenteFecha)
                 fechaExp.Alignment = Element.ALIGN_CENTER
                 fechaExp.SpacingAfter = 10                  ' espacio antes de la tabla
@@ -92,7 +78,7 @@ Public Class FrmConsultas
                 ' Agregar encabezados de columna
                 For Each column As DataGridViewColumn In dgv.Columns
                     Dim cell As New PdfPCell(New Phrase(column.HeaderText))     ' celda con el texto del encabezado
-                    cell.BackgroundColor = New iTextSharp.text.BaseColor(240, 240, 240)    ' fondo gris claro
+                    cell.BackgroundColor = New Global.iTextSharp.text.BaseColor(240, 240, 240)    ' fondo gris claro
                     pdfTable.AddCell(cell)
                 Next
 
@@ -322,6 +308,9 @@ Public Class FrmConsultas
         End Try
     End Sub
     Private Sub FrmConsultas_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance)
+
         Dim SQL As String = ""
         ' SQL = "SELECT ventas.id, ventas.fecha, ventas.id_usuario, ventas.total From ventas;"
         SQL = "Select  ventas.id, ventas.fecha, ventas.total, usuarios.usuario From usuarios INNER Join ventas On usuarios.id = ventas.id_usuario;"
