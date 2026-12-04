@@ -44,7 +44,7 @@ Public Class FrmConsultas
 
 
 
-        Try
+    Try
             ' ===== PASO 1: crear el documento (hoja A4 con márgenes de 30) =====
             Dim doc As New iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 30, 30, 30, 30)
 

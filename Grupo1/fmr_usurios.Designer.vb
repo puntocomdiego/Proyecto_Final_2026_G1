@@ -317,7 +317,6 @@ Partial Class fmr_usurios
         Controls.Add(GroupBox1)
         Controls.Add(gbx_usuarioinfo)
         ForeColor = SystemColors.ActiveCaptionText
-        FormBorderStyle = FormBorderStyle.SizableToolWindow
         Icon = CType(resources.GetObject("$this.Icon"), Icon)
         Margin = New Padding(3, 2, 3, 2)
         MaximizeBox = False
