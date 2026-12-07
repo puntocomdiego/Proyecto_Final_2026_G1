@@ -346,9 +346,9 @@
     End Sub
     Private Sub dgvcategorias_SelectionChanged(sender As Object, e As EventArgs) Handles dgvcategorias.SelectionChanged
         If dgvcategorias.CurrentRow Is Nothing Then Return
-        txtnombre.Text = Convert.ToString(dgvcategorias.CurrentRow.Cells("descripcion").Value)
+        txtnombre.Text = Convert.ToString(dgvcategorias.CurrentRow.Cells("nombre").Value)
+        txtdescripcion.Text = Convert.ToString(dgvcategorias.CurrentRow.Cells("descripcion").Value)
     End Sub
-
     Private Sub btnModificar_Click(sender As Object, e As EventArgs) Handles Btnmodificar.Click
         ' Verificar que haya una fila seleccionada
         If dgvcategorias.CurrentRow Is Nothing Then
@@ -357,21 +357,32 @@
             Return
         End If
 
-        ' Validar la nueva descripción
-        Dim nuevaDescripcion As String = txtnombre.Text.Trim()
-        If nuevaDescripcion = "" Then
-            MessageBox.Show("La descripción no puede estar vacía.", "Atención",
+        ' Validar los campos
+        Dim nuevoNombre As String = txtnombre.Text.Trim()
+        Dim nuevaDescripcion As String = txtdescripcion.Text.Trim()
+
+        If nuevoNombre = "" Then
+            MessageBox.Show("El nombre no puede estar vacío.", "Atención",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtnombre.Focus()
             Return
         End If
 
+        If nuevaDescripcion = "" Then
+            MessageBox.Show("La descripción no puede estar vacía.", "Atención",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            txtdescripcion.Focus()
+            Return
+        End If
+
         Try
             Dim id As Integer = Convert.ToInt32(dgvcategorias.CurrentRow.Cells("id").Value)
+            Dim nombreActual As String = Convert.ToString(dgvcategorias.CurrentRow.Cells("nombre").Value)
             Dim descripcionActual As String = Convert.ToString(dgvcategorias.CurrentRow.Cells("descripcion").Value)
 
             ' Si no cambió nada, no tocar la base
-            If String.Equals(descripcionActual, nuevaDescripcion, StringComparison.Ordinal) Then
+            If String.Equals(nombreActual, nuevoNombre, StringComparison.Ordinal) AndAlso
+           String.Equals(descripcionActual, nuevaDescripcion, StringComparison.Ordinal) Then
                 MessageBox.Show("No hiciste ningún cambio.", "Información",
                             MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
@@ -379,7 +390,7 @@
 
             ' Confirmación
             Dim respuesta As DialogResult = MessageBox.Show(
-            $"¿Cambiar '{descripcionActual}' por '{nuevaDescripcion}'?",
+            $"¿Guardar los cambios de la categoría '{nombreActual}'?",
             "Confirmar modificación",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question)
@@ -388,7 +399,7 @@
 
             Dim datos As New cls_categorias_datos()
 
-            If datos.Modificar(id, nuevaDescripcion) Then
+            If datos.Modificar(id, nuevoNombre, nuevaDescripcion) Then
                 MessageBox.Show("Categoría modificada correctamente.", "Éxito",
                             MessageBoxButtons.OK, MessageBoxIcon.Information)
                 CargarCategorias()
