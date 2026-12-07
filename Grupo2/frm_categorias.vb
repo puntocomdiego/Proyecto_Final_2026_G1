@@ -237,7 +237,7 @@
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
 
         'que pregunte si deseas salir del formulario de categorias y si le das a aceptar se cierra el formulario
-        Dim resultado As DialogResult = MessageBox.Show("¿Deseas salir del formulario de categorías?", "Confirmación",
+        Dim resultado = MessageBox.Show("¿Deseas salir del formulario de categorías?", "Confirmación",
                                                         MessageBoxButtons.YesNo, MessageBoxIcon.Question)
 
 
@@ -246,7 +246,7 @@
 
 
         If resultado = DialogResult.Yes Then
-            Me.Close()
+            Close
         End If
     End Sub
 
@@ -344,9 +344,57 @@
             rtb.SelectionFont = New Font(fuenteCursor, fuenteCursor.Style And Not FontStyle.Bold)
         End If
     End Sub
-    Private Sub BloquearEscritura_KeyPress(sender As Object, e As KeyPressEventArgs) Handles RichTextBox1.KeyPress, RichTextBox2.KeyPress, RichTextBox3.KeyPress, RichTextBox4.KeyPress
-        ' Cancela cualquier carácter que intente insertarse
-        e.Handled = True
+    Private Sub dgvcategorias_SelectionChanged(sender As Object, e As EventArgs) Handles dgvcategorias.SelectionChanged
+        If dgvcategorias.CurrentRow Is Nothing Then Return
+        txtnombre.Text = Convert.ToString(dgvcategorias.CurrentRow.Cells("descripcion").Value)
     End Sub
 
+    Private Sub btnModificar_Click(sender As Object, e As EventArgs) Handles Btnmodificar.Click
+        If dgvcategorias.CurrentRow Is Nothing Then
+            MessageBox.Show("Seleccioná una categoría para modificar.", "Atención",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Dim nuevaDescripcion As String = txtnombre.Text.Trim()
+        If nuevaDescripcion = "" Then
+            MessageBox.Show("La descripción no puede estar vacía.", "Atención",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            txtnombre.Focus()
+            Return
+        End If
+
+        Try
+            Dim descripcionActual As String = Convert.ToString(dgvcategorias.CurrentRow.Cells("descripcion").Value)
+
+            If String.Equals(descripcionActual, nuevaDescripcion, StringComparison.Ordinal) Then
+                MessageBox.Show("No hiciste ningún cambio.", "Información",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+
+            Dim respuesta As DialogResult = MessageBox.Show(
+                $"¿Cambiar '{descripcionActual}' por '{nuevaDescripcion}'?",
+                "Confirmar modificación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question)
+
+            If respuesta <> DialogResult.Yes Then Return
+
+            Dim datos As New cls_categorias_datos()
+
+            If datos.Modificar(descripcionActual, nuevaDescripcion) Then
+                MessageBox.Show("Categoría modificada correctamente.", "Éxito",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+                CargarCategorias()
+            Else
+                MessageBox.Show("No se pudo modificar la categoría.", "Error",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End If
+
+        Catch ex As Exception
+            MessageBox.Show("Error al modificar: " & ex.Message, "Error",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
 End Class

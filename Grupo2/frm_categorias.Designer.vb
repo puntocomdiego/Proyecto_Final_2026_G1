@@ -47,6 +47,7 @@ Partial Class frm_categorias
         RichTextBox2 = New RichTextBox()
         RichTextBox3 = New RichTextBox()
         RichTextBox4 = New RichTextBox()
+        Btnmodificar = New Button()
         CType(dgvcategorias, ComponentModel.ISupportInitialize).BeginInit()
         GroupBox1.SuspendLayout()
         GroupBox2.SuspendLayout()
@@ -84,7 +85,7 @@ Partial Class frm_categorias
         btnguardar.Font = New Font("Segoe UI", 10F)
         btnguardar.Image = CType(resources.GetObject("btnguardar.Image"), Image)
         btnguardar.ImageAlign = ContentAlignment.MiddleRight
-        btnguardar.Location = New Point(437, 22)
+        btnguardar.Location = New Point(368, 22)
         btnguardar.Name = "btnguardar"
         btnguardar.Size = New Size(175, 50)
         btnguardar.TabIndex = 4
@@ -97,7 +98,7 @@ Partial Class frm_categorias
         btneliminar.Font = New Font("Segoe UI", 10F)
         btneliminar.Image = CType(resources.GetObject("btneliminar.Image"), Image)
         btneliminar.ImageAlign = ContentAlignment.MiddleRight
-        btneliminar.Location = New Point(225, 22)
+        btneliminar.Location = New Point(187, 21)
         btneliminar.Name = "btneliminar"
         btneliminar.Size = New Size(175, 50)
         btneliminar.TabIndex = 5
@@ -110,7 +111,7 @@ Partial Class frm_categorias
         btnlimpiar.Font = New Font("Segoe UI", 10F)
         btnlimpiar.Image = CType(resources.GetObject("btnlimpiar.Image"), Image)
         btnlimpiar.ImageAlign = ContentAlignment.MiddleRight
-        btnlimpiar.Location = New Point(25, 22)
+        btnlimpiar.Location = New Point(6, 21)
         btnlimpiar.Name = "btnlimpiar"
         btnlimpiar.Size = New Size(175, 50)
         btnlimpiar.TabIndex = 6
@@ -181,7 +182,7 @@ Partial Class frm_categorias
         btntutorial.Font = New Font("Segoe UI", 10F)
         btntutorial.Image = CType(resources.GetObject("btntutorial.Image"), Image)
         btntutorial.ImageAlign = ContentAlignment.MiddleRight
-        btntutorial.Location = New Point(837, 22)
+        btntutorial.Location = New Point(730, 22)
         btntutorial.Name = "btntutorial"
         btntutorial.Size = New Size(175, 50)
         btntutorial.TabIndex = 15
@@ -194,7 +195,7 @@ Partial Class frm_categorias
         btnBuscar.Font = New Font("Segoe UI", 10F)
         btnBuscar.Image = CType(resources.GetObject("btnBuscar.Image"), Image)
         btnBuscar.ImageAlign = ContentAlignment.MiddleRight
-        btnBuscar.Location = New Point(636, 22)
+        btnBuscar.Location = New Point(549, 21)
         btnBuscar.Name = "btnBuscar"
         btnBuscar.Size = New Size(175, 50)
         btnBuscar.TabIndex = 13
@@ -229,6 +230,7 @@ Partial Class frm_categorias
         ' GroupBox2
         ' 
         GroupBox2.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+        GroupBox2.Controls.Add(Btnmodificar)
         GroupBox2.Controls.Add(btnlimpiar)
         GroupBox2.Controls.Add(btneliminar)
         GroupBox2.Controls.Add(btnguardar)
@@ -236,10 +238,10 @@ Partial Class frm_categorias
         GroupBox2.Controls.Add(Button1)
         GroupBox2.Controls.Add(btntutorial)
         GroupBox2.FlatStyle = FlatStyle.Flat
-        GroupBox2.Location = New Point(24, 381)
+        GroupBox2.Location = New Point(12, 381)
         GroupBox2.Name = "GroupBox2"
         GroupBox2.RightToLeft = RightToLeft.Yes
-        GroupBox2.Size = New Size(1230, 92)
+        GroupBox2.Size = New Size(1270, 92)
         GroupBox2.TabIndex = 22
         GroupBox2.TabStop = False
         ' 
@@ -248,7 +250,7 @@ Partial Class frm_categorias
         Button1.BackColor = SystemColors.AppWorkspace
         Button1.Image = CType(resources.GetObject("Button1.Image"), Image)
         Button1.ImageAlign = ContentAlignment.MiddleLeft
-        Button1.Location = New Point(1027, 22)
+        Button1.Location = New Point(911, 21)
         Button1.Name = "Button1"
         Button1.Size = New Size(175, 50)
         Button1.TabIndex = 23
@@ -291,6 +293,18 @@ Partial Class frm_categorias
         RichTextBox4.TabIndex = 27
         RichTextBox4.Text = "LIMPIAR: Si colocaste un texto del que te hayas arrepentido, oprime el botón «Limpiar» para eliminar lo que escribiste en las cajas de texto de nombre y descripción"
         RichTextBox4.Visible = False
+        ' 
+        ' Btnmodificar
+        ' 
+        Btnmodificar.BackColor = SystemColors.AppWorkspace
+        Btnmodificar.Image = CType(resources.GetObject("Btnmodificar.Image"), Image)
+        Btnmodificar.ImageAlign = ContentAlignment.MiddleLeft
+        Btnmodificar.Location = New Point(1089, 21)
+        Btnmodificar.Name = "Btnmodificar"
+        Btnmodificar.Size = New Size(175, 50)
+        Btnmodificar.TabIndex = 24
+        Btnmodificar.Text = "Modificar"
+        Btnmodificar.UseVisualStyleBackColor = False
         ' 
         ' frm_categorias
         ' 
@@ -346,4 +360,5 @@ Partial Class frm_categorias
     Friend WithEvents RichTextBox2 As RichTextBox
     Friend WithEvents RichTextBox3 As RichTextBox
     Friend WithEvents RichTextBox4 As RichTextBox
+    Friend WithEvents Btnmodificar As Button
 End Class
