@@ -58,4 +58,16 @@ Public Class cls_categorias_datos
         End Using
         Return dt
     End Function
+    Public Function Modificar(descripcionActual As String, descripcionNueva As String) As Boolean
+        Using con As New OleDbConnection(cadenaConexion)
+            Using cmd As New OleDbCommand("UPDATE categorias SET descripcion = ? WHERE descripcion = ?", con)
+                ' En Access el orden de los parámetros importa: tiene que ser el mismo que los ? del SQL
+                cmd.Parameters.AddWithValue("@nueva", descripcionNueva)
+                cmd.Parameters.AddWithValue("@actual", descripcionActual)
+                con.Open()
+                Return cmd.ExecuteNonQuery() > 0
+            End Using
+        End Using
+    End Function
+
 End Class
