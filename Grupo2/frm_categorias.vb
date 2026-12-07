@@ -350,51 +350,56 @@
     End Sub
 
     Private Sub btnModificar_Click(sender As Object, e As EventArgs) Handles Btnmodificar.Click
+        ' Verificar que haya una fila seleccionada
         If dgvcategorias.CurrentRow Is Nothing Then
             MessageBox.Show("Seleccioná una categoría para modificar.", "Atención",
-                            MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
+        ' Validar la nueva descripción
         Dim nuevaDescripcion As String = txtnombre.Text.Trim()
         If nuevaDescripcion = "" Then
             MessageBox.Show("La descripción no puede estar vacía.", "Atención",
-                            MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtnombre.Focus()
             Return
         End If
 
         Try
+            Dim id As Integer = Convert.ToInt32(dgvcategorias.CurrentRow.Cells("id").Value)
             Dim descripcionActual As String = Convert.ToString(dgvcategorias.CurrentRow.Cells("descripcion").Value)
 
+            ' Si no cambió nada, no tocar la base
             If String.Equals(descripcionActual, nuevaDescripcion, StringComparison.Ordinal) Then
                 MessageBox.Show("No hiciste ningún cambio.", "Información",
-                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+                            MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
 
+            ' Confirmación
             Dim respuesta As DialogResult = MessageBox.Show(
-                $"¿Cambiar '{descripcionActual}' por '{nuevaDescripcion}'?",
-                "Confirmar modificación",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question)
+            $"¿Cambiar '{descripcionActual}' por '{nuevaDescripcion}'?",
+            "Confirmar modificación",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question)
 
             If respuesta <> DialogResult.Yes Then Return
 
             Dim datos As New cls_categorias_datos()
 
-            If datos.Modificar(descripcionActual, nuevaDescripcion) Then
+            If datos.Modificar(id, nuevaDescripcion) Then
                 MessageBox.Show("Categoría modificada correctamente.", "Éxito",
-                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+                            MessageBoxButtons.OK, MessageBoxIcon.Information)
                 CargarCategorias()
             Else
                 MessageBox.Show("No se pudo modificar la categoría.", "Error",
-                                MessageBoxButtons.OK, MessageBoxIcon.Error)
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
 
         Catch ex As Exception
             MessageBox.Show("Error al modificar: " & ex.Message, "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+                        MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 End Class
