@@ -122,7 +122,7 @@ Public Class FrmConsultas
     Private Sub BtnExcel_Click(sender As Object, e As EventArgs) Handles BtnExcel.Click
 
         ' ===== PASO 1: ruta donde se guardará el archivo (REEMPLAZA ESTOS DOS VALORES) =====
-        Dim rutaCarpeta As String = "S:\pf\bin\Debug\net8.0-windows"
+        Dim rutaCarpeta As String = My.Application.Info.DirectoryPath
         Dim nombreArchivo As String = "Ventas." & Date.Now.ToString("dd-MM-yyyy_HH-mm") & ".xlsx"
 
         ' ===== PASO 2: validar que haya algo para exportar =====
