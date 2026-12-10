@@ -100,6 +100,7 @@ Partial Class frmSplash
         Controls.Add(pgr)
         Controls.Add(lblTitulo)
         FormBorderStyle = FormBorderStyle.None
+        Icon = CType(resources.GetObject("$this.Icon"), Icon)
         Name = "frmSplash"
         StartPosition = FormStartPosition.CenterScreen
         Text = "SPLASH"
