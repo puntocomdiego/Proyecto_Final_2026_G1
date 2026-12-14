@@ -96,8 +96,8 @@ Public Class Ventas
             DatagridVentas.DataSource = dtVentas
 
             ' Damos formato a la columna de la fecha y el total
-            If DatagridVentas.Columns.Contains("Fecha_Hora") Then
-                DatagridVentas.Columns("Fecha_Hora").DefaultCellStyle.Format = "dd/MM/yyyy"
+            If DatagridVentas.Columns.Contains("fecha") Then
+                DatagridVentas.Columns("fecha").DefaultCellStyle.Format = "dd/MM/yyyy HH:mm"
             End If
             If DatagridVentas.Columns.Contains("Total") Then
                 DatagridVentas.Columns("Total").DefaultCellStyle.Format = "C2"
@@ -237,7 +237,10 @@ Public Class Ventas
 
                 Try
                     cmd = New OleDbCommand("INSERT INTO ventas (fecha, id_usuario, total) VALUES (?, ?, ?)", cn, tran)
-                    cmd.Parameters.AddWithValue("@fecha", Now)
+                    ' fecha y hora de la venta como Fecha/Hora real; se descartan los milisegundos,
+                    ' que Access no guarda y con AddWithValue(Now) provocan error de tipos
+                    Dim ahora As Date = Now
+                    cmd.Parameters.Add("@fecha", OleDbType.Date).Value = New Date(ahora.Year, ahora.Month, ahora.Day, ahora.Hour, ahora.Minute, ahora.Second)
                     cmd.Parameters.AddWithValue("@id_usuario", idUsuario)
                     cmd.Parameters.AddWithValue("@total", total)
                     cmd.ExecuteNonQuery()

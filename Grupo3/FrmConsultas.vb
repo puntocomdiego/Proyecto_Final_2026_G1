@@ -313,10 +313,7 @@ Public Class FrmConsultas
     End Sub
     ' ==========================================================
     '  Trae TODAS las ventas con su vendedor y las devuelve en una tabla con tipos correctos.
-    '  OJO: en la base, ventas.fecha es un campo de TEXTO (no Fecha/Hora) y tiene dos formatos
-    '  ("03/05/2025" en las ventas cargadas a mano y "2026-12-09 20:33:43.7002634" en las que
-    '  guarda el formulario Ventas). Por eso no se puede filtrar la fecha en el SQL (Access compararía
-    '  texto contra texto y el resultado sale mal): se convierte a Date acá y se filtra en memoria.
+    '  ventas.fecha es un campo Fecha/Hora; los filtros se aplican después en memoria (BtnOk).
     ' ==========================================================
     Private Function CargarVentas() As DataTable
         Dim tabla As New DataTable()
@@ -335,10 +332,9 @@ Public Class FrmConsultas
             Try
                 Using lector As OleDbDataReader = cmd.ExecuteReader()
                     While lector.Read()
-                        Dim fecha As Date
-                        If Not ConvertirFecha(lector(1), fecha) Then Continue While    ' fecha ilegible: se saltea la fila
+                        If IsDBNull(lector(1)) Then Continue While          ' venta sin fecha: se saltea
                         tabla.Rows.Add(CInt(lector(0)),
-                                       fecha,
+                                       CDate(lector(1)),
                                        If(IsDBNull(lector(2)), 0D, CDec(lector(2))),
                                        lector(3).ToString(),
                                        CInt(lector(4)))
@@ -350,26 +346,6 @@ Public Class FrmConsultas
         End Using
 
         Return tabla
-    End Function
-
-    ' Convierte el texto de ventas.fecha a Date, aceptando los formatos que hay en la base
-    Private Function ConvertirFecha(valor As Object, ByRef fecha As Date) As Boolean
-        If valor Is Nothing OrElse IsDBNull(valor) Then Return False
-        If TypeOf valor Is Date Then
-            fecha = CDate(valor)
-            Return True
-        End If
-
-        Dim texto As String = valor.ToString().Trim()
-        ' "2026-12-09 20:33:43.700263400": se descartan las fracciones de segundo (pueden venir con 9 dígitos)
-        If texto.Length > 19 AndAlso texto(4) = "-"c Then texto = texto.Substring(0, 19)
-        Dim formatos() As String = {"dd/MM/yyyy", "d/M/yyyy", "dd/MM/yyyy HH:mm:ss", "d/M/yyyy H:mm:ss",
-                                    "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.FFFFFFF"}
-        If Date.TryParseExact(texto, formatos, Globalization.CultureInfo.InvariantCulture,
-                              Globalization.DateTimeStyles.None, fecha) Then Return True
-
-        Return Date.TryParse(texto, Globalization.CultureInfo.GetCultureInfo("es-AR"),
-                             Globalization.DateTimeStyles.None, fecha)
     End Function
 
     ' Muestra la tabla en la grilla con los encabezados y formatos correctos
