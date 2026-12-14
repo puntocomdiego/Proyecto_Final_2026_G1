@@ -15,7 +15,6 @@ Imports iTextSharp.text
 Public Class FrmConsultas
     Dim cn As New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Ruta)
     Dim dtventas As New DataTable
-    Dim opcion As Byte = 0
 
     ' ==========================================================
     '  BOTÓN PDF: exporta lo que está filtrado en la tabla
@@ -70,13 +69,14 @@ Public Class FrmConsultas
                 doc.Add(fechaExp)
 
                 ' ===== PASO 3: armar la tabla (tu código) =====
-                Dim pdfTable As New PdfPTable(dgv.ColumnCount)      ' una columna del PDF por cada columna de la grilla
+                Dim columnasVisibles = dgv.Columns.Cast(Of DataGridViewColumn)().Where(Function(c) c.Visible).OrderBy(Function(c) c.DisplayIndex).ToList()    ' solo lo que se ve (sin IdVendedor)
+                Dim pdfTable As New PdfPTable(columnasVisibles.Count)    ' una columna del PDF por cada columna visible de la grilla
                 pdfTable.DefaultCell.Padding = 3                    ' espacio interno de las celdas
                 pdfTable.WidthPercentage = 100                      ' ocupa todo el ancho de la hoja
                 pdfTable.HorizontalAlignment = Element.ALIGN_LEFT
 
                 ' Agregar encabezados de columna
-                For Each column As DataGridViewColumn In dgv.Columns
+                For Each column As DataGridViewColumn In columnasVisibles
                     Dim cell As New PdfPCell(New Phrase(column.HeaderText))     ' celda con el texto del encabezado
                     cell.BackgroundColor = New Global.iTextSharp.text.BaseColor(240, 240, 240)    ' fondo gris claro
                     pdfTable.AddCell(cell)
@@ -85,11 +85,14 @@ Public Class FrmConsultas
                 ' Agregar filas de datos
                 For Each row As DataGridViewRow In dgv.Rows
                     If Not row.IsNewRow Then                        ' salta la fila vacía de "agregar nuevo" si existe
-                        For Each cell As DataGridViewCell In row.Cells
+                        For Each column As DataGridViewColumn In columnasVisibles
+                            Dim cell As DataGridViewCell = row.Cells(column.Index)
                             Dim texto As String = ""               ' si la celda está vacía queda en blanco (evita error con Nothing)
-                            If cell.Value IsNot Nothing Then
+                            If cell.Value IsNot Nothing AndAlso Not IsDBNull(cell.Value) Then
                                 If TypeOf cell.Value Is Date Then
                                     texto = CDate(cell.Value).ToString("dd/MM/yyyy")    ' fechas como día/mes/año
+                                ElseIf TypeOf cell.Value Is Decimal Then
+                                    texto = CDec(cell.Value).ToString("N2")             ' importes con 2 decimales
                                 Else
                                     texto = cell.Value.ToString()   ' números y texto tal cual
                                 End If
@@ -150,10 +153,11 @@ Public Class FrmConsultas
                 Dim hoja As IXLWorksheet = libro.Worksheets.Add("Ventas")    ' hoja llamada "Ventas"
 
                 ' ===== PASO 1: encabezados (fila 1) =====
-                For col As Integer = 0 To dgv.ColumnCount - 1       ' recorre cada columna de la grilla
-                    hoja.Cell(1, col + 1).Value = dgv.Columns(col).HeaderText
+                Dim columnasVisibles = dgv.Columns.Cast(Of DataGridViewColumn)().Where(Function(c) c.Visible).OrderBy(Function(c) c.DisplayIndex).ToList()    ' solo lo que se ve (sin IdVendedor)
+                For col As Integer = 0 To columnasVisibles.Count - 1    ' recorre cada columna visible de la grilla
+                    hoja.Cell(1, col + 1).Value = columnasVisibles(col).HeaderText
                 Next
-                Dim encabezado As IXLRange = hoja.Range(1, 1, 1, dgv.ColumnCount)    ' toda la fila 1
+                Dim encabezado As IXLRange = hoja.Range(1, 1, 1, columnasVisibles.Count)    ' toda la fila 1
                 encabezado.Style.Font.Bold = True                   ' en negrita
                 encabezado.Style.Fill.BackgroundColor = XLColor.LightGray    ' fondo gris claro
 
@@ -161,8 +165,8 @@ Public Class FrmConsultas
                 Dim filaExcel As Integer = 2                        ' fila de la hoja donde se escribe
                 For Each row As DataGridViewRow In dgv.Rows         ' recorre cada fila de la grilla
                     If Not row.IsNewRow Then                        ' salta la fila vacía de "agregar nuevo"
-                        For col As Integer = 0 To dgv.ColumnCount - 1
-                            Dim valor As Object = row.Cells(col).Value
+                        For col As Integer = 0 To columnasVisibles.Count - 1
+                            Dim valor As Object = row.Cells(columnasVisibles(col).Index).Value
                             Dim celda As IXLCell = hoja.Cell(filaExcel, col + 1)
 
                             If valor Is Nothing OrElse IsDBNull(valor) Then
@@ -307,58 +311,124 @@ Public Class FrmConsultas
             End If
         End Try
     End Sub
+    ' ==========================================================
+    '  Trae TODAS las ventas con su vendedor y las devuelve en una tabla con tipos correctos.
+    '  OJO: en la base, ventas.fecha es un campo de TEXTO (no Fecha/Hora) y tiene dos formatos
+    '  ("03/05/2025" en las ventas cargadas a mano y "2026-12-09 20:33:43.7002634" en las que
+    '  guarda el formulario Ventas). Por eso no se puede filtrar la fecha en el SQL (Access compararía
+    '  texto contra texto y el resultado sale mal): se convierte a Date acá y se filtra en memoria.
+    ' ==========================================================
+    Private Function CargarVentas() As DataTable
+        Dim tabla As New DataTable()
+        tabla.Columns.Add("ID", GetType(Integer))
+        tabla.Columns.Add("Fecha", GetType(Date))
+        tabla.Columns.Add("Total", GetType(Decimal))
+        tabla.Columns.Add("Vendedor", GetType(String))
+        tabla.Columns.Add("IdVendedor", GetType(Integer))     ' se usa para filtrar; se oculta en la grilla
+
+        Dim sql As String = "SELECT ventas.id, ventas.fecha, ventas.total, usuarios.usuario, usuarios.id " &
+                            "FROM usuarios INNER JOIN ventas ON usuarios.id = ventas.id_usuario " &
+                            "ORDER BY ventas.id;"
+
+        Using cmd As New OleDbCommand(sql, cn)
+            cn.Open()
+            Try
+                Using lector As OleDbDataReader = cmd.ExecuteReader()
+                    While lector.Read()
+                        Dim fecha As Date
+                        If Not ConvertirFecha(lector(1), fecha) Then Continue While    ' fecha ilegible: se saltea la fila
+                        tabla.Rows.Add(CInt(lector(0)),
+                                       fecha,
+                                       If(IsDBNull(lector(2)), 0D, CDec(lector(2))),
+                                       lector(3).ToString(),
+                                       CInt(lector(4)))
+                    End While
+                End Using
+            Finally
+                cn.Close()
+            End Try
+        End Using
+
+        Return tabla
+    End Function
+
+    ' Convierte el texto de ventas.fecha a Date, aceptando los formatos que hay en la base
+    Private Function ConvertirFecha(valor As Object, ByRef fecha As Date) As Boolean
+        If valor Is Nothing OrElse IsDBNull(valor) Then Return False
+        If TypeOf valor Is Date Then
+            fecha = CDate(valor)
+            Return True
+        End If
+
+        Dim texto As String = valor.ToString().Trim()
+        ' "2026-12-09 20:33:43.700263400": se descartan las fracciones de segundo (pueden venir con 9 dígitos)
+        If texto.Length > 19 AndAlso texto(4) = "-"c Then texto = texto.Substring(0, 19)
+        Dim formatos() As String = {"dd/MM/yyyy", "d/M/yyyy", "dd/MM/yyyy HH:mm:ss", "d/M/yyyy H:mm:ss",
+                                    "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.FFFFFFF"}
+        If Date.TryParseExact(texto, formatos, Globalization.CultureInfo.InvariantCulture,
+                              Globalization.DateTimeStyles.None, fecha) Then Return True
+
+        Return Date.TryParse(texto, Globalization.CultureInfo.GetCultureInfo("es-AR"),
+                             Globalization.DateTimeStyles.None, fecha)
+    End Function
+
+    ' Muestra la tabla en la grilla con los encabezados y formatos correctos
+    Private Sub MostrarEnGrilla(tabla As DataTable)
+        dtventas = tabla
+        DgvListadoVentas.DataSource = dtventas
+        DgvListadoVentas.Columns("IdVendedor").Visible = False
+        DgvListadoVentas.Columns("Fecha").DefaultCellStyle.Format = "dd/MM/yyyy"
+        DgvListadoVentas.Columns("Total").DefaultCellStyle.Format = "N2"
+        DgvListadoVentas.Columns("Total").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
+    End Sub
+
     Private Sub FrmConsultas_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
         System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance)
 
-        Dim SQL As String = ""
-        ' SQL = "SELECT ventas.id, ventas.fecha, ventas.id_usuario, ventas.total From ventas;"
-        SQL = "Select  ventas.id, ventas.fecha, ventas.total, usuarios.usuario From usuarios INNER Join ventas On usuarios.id = ventas.id_usuario;"
+        Try
+            ' ===== listado inicial: todas las ventas =====
+            MostrarEnGrilla(CargarVentas())
 
+            ' ===== combo de vendedores: solo los usuarios que tienen ventas =====
+            Dim sqlVendedores As String = "SELECT DISTINCT usuarios.id, usuarios.usuario " &
+                                          "FROM usuarios INNER JOIN ventas ON usuarios.id = ventas.id_usuario " &
+                                          "ORDER BY usuarios.usuario;"
+            Dim dtVendedores As New DataTable()
+            Using daVendedores As New OleDbDataAdapter(sqlVendedores, cn)
+                daVendedores.Fill(dtVendedores)
+            End Using
 
-        Dim da As New OleDbDataAdapter(SQL, cn)
-        da.Fill(dtventas)
+            CmbVendedor.DropDownStyle = ComboBoxStyle.DropDownList    ' evita que se escriba un nombre que no existe
+            CmbVendedor.DisplayMember = "usuario"                     ' lo que se ve
+            CmbVendedor.ValueMember = "id"                            ' lo que se usa para filtrar
+            CmbVendedor.DataSource = dtVendedores
 
-        DgvListadoVentas.DataSource = dtventas
-        DgvListadoVentas.Columns(0).HeaderText = "ID"
-        DgvListadoVentas.Columns(1).HeaderText = "Fecha"
-        DgvListadoVentas.Columns(3).HeaderText = "ID Usuario"
-        DgvListadoVentas.Columns(2).HeaderText = "Total"
+            ' rango de fechas por defecto: desde la primera venta hasta hoy
+            If dtventas.Rows.Count > 0 Then
+                DtpInicial.Value = CDate(dtventas.Compute("MIN(Fecha)", "")).Date
+            End If
+            DtpFinal.Value = Date.Today
 
-        ' agrega al combo box los vendedores únicos de la tabla usuarios que tengan ventas
-        Dim SQLVendedores As String = "SELECT DISTINCT usuarios.usuario FROM usuarios INNER JOIN ventas ON usuarios.id = ventas.id_usuario;" ' se crea la consulta SQL para obtener los vendedores únicos
-
-        Dim cmdVendedores As New OleDbCommand(SQLVendedores, cn) ' se crea el comando con la consulta y la conexión
-
-        Dim daVendedores As New OleDbDataAdapter(cmdVendedores) ' se crea el adaptador de datos con el comando
-
-        Dim dtVendedores As New DataTable() ' se crea un DataTable para almacenar los vendedores únicos
-
-        daVendedores.Fill(dtVendedores) ' se llena el DataTable con los datos obtenidos de la consulta
-
-        CmbVendedor.DataSource = dtVendedores ' se asigna el DataTable como fuente de datos del ComboBox
-
-        ' se asigna el nombre de la columna que se mostrará en el ComboBox
-        CmbVendedor.DisplayMember = "usuario"
-
-
+        Catch ex As Exception
+            MessageBox.Show("Error al cargar las ventas: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
     Private Sub BtnCerrar_Click(sender As Object, e As EventArgs) Handles BtnCerrar.Click
-        MsgBox("¿Desea cerrar la ventana consultas?", MessageBoxButtons.YesNo)
-        Me.Close()
+        If MessageBox.Show("¿Desea cerrar la ventana consultas?", "Cerrar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+            Me.Close()
+        End If
     End Sub
 
     Private Sub BtnOk_Click(sender As Object, e As EventArgs) Handles BtnOk.Click
 
-
-
         ' ===== PASO 1: leer lo que eligió el usuario =====
         Dim fechaInicial As Date = DtpInicial.Value.Date    ' fecha "desde" (.Date descarta la hora)
         Dim fechaFinal As Date = DtpFinal.Value.Date        ' fecha "hasta"
-        Dim opcion As Integer = 0                           ' guarda qué filtro se eligió: 1 = Fecha, 2 = Vendedor, 3 = Ambas
+        Dim opcion As Integer = 0                           ' 1 = Fecha, 2 = Vendedor, 3 = Ambas
 
-        If RadioButton1.Checked Then                             ' según el RadioButton marcado se asigna el número de caso
+        If RadioButton1.Checked Then
             opcion = 1
         ElseIf RadioButton2.Checked Then
             opcion = 2
@@ -366,70 +436,54 @@ Public Class FrmConsultas
             opcion = 3
         End If
 
-        ' ===== PASO 2: validaciones (si algo falla, se avisa y se sale con Return) =====
-        If opcion = 0 Then                                  ' ninguna opción marcada en "Filtrar por"
+        ' ===== PASO 2: validaciones =====
+        If opcion = 0 Then
             MessageBox.Show("Seleccione cómo filtrar: Fecha, Vendedor o Ambas.", "Error de validación", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-            Return                                          ' corta el procedimiento: no se ejecuta nada más
+            Return
         End If
 
-        If (opcion = 2 OrElse opcion = 3) AndAlso CmbVendedor.SelectedIndex = -1 Then    ' casos que usan vendedor, pero no eligió ninguno
+        If (opcion = 2 OrElse opcion = 3) AndAlso CmbVendedor.SelectedValue Is Nothing Then
             MessageBox.Show("Debe seleccionar un vendedor.", "Error de validación", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Return
         End If
 
-        If opcion = 1 OrElse opcion = 3 Then                ' casos que usan fecha
-            If fechaInicial > fechaFinal Then               ' rango al revés: "desde" mayor que "hasta"
-                MessageBox.Show("La fecha inicial no puede ser mayor que la final.", "Error de validación", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                Return
-            End If
-            If fechaInicial < #5/3/2026# Then               ' #mes/día/año# es el formato de fecha literal de VB: 3 de mayo de 2026
-                MessageBox.Show("No hay ventas registradas antes del 03/05/2026.", "Error de validación", MessageBoxButtons.OK, MessageBoxIcon.Error)
-                Return
-            End If
+        If (opcion = 1 OrElse opcion = 3) AndAlso fechaInicial > fechaFinal Then
+            MessageBox.Show("La fecha inicial no puede ser mayor que la final.", "Error de validación", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Return
         End If
 
-        ' ===== PASO 3: consulta base (igual para los tres casos) =====
-        Dim sqlBase As String = "SELECT ventas.id AS ID, ventas.fecha AS Fecha, ventas.total AS Total, usuarios.usuario AS Vendedor " &
-                            "FROM usuarios INNER JOIN ventas ON usuarios.id = ventas.id_usuario "    ' columnas con alias (encabezados de la grilla) y el JOIN
+        Try
+            ' ===== PASO 3: traer las ventas actualizadas de la base =====
+            Dim todas As DataTable = CargarVentas()
+            Dim resultado As DataTable = todas.Clone()       ' misma estructura, sin filas
+            Dim hasta As Date = fechaFinal.AddDays(1)         ' "< hasta + 1 día" incluye todo el último día
+            Dim idVendedor As Integer = If(CmbVendedor.SelectedValue Is Nothing, 0, Convert.ToInt32(CmbVendedor.SelectedValue))
 
-        Try                                                 ' si algo falla con la base de datos, salta al Catch
-            Using cmd As New OleDbCommand("", cn)           ' crea el comando con la conexión cn; el SQL se asigna en cada caso
+            ' ===== PASO 4: aplicar el filtro elegido =====
+            For Each fila As DataRow In todas.Rows
+                Dim fecha As Date = CDate(fila("Fecha"))
+                Dim cumpleFecha As Boolean = fecha >= fechaInicial AndAlso fecha < hasta
+                Dim cumpleVendedor As Boolean = CInt(fila("IdVendedor")) = idVendedor
 
-                ' ===== PASO 4: según el filtro, se completa el SQL y se agregan los parámetros =====
-                ' Los parámetros van en el MISMO ORDEN en que aparecen los ? en el SQL
+                Dim incluir As Boolean
                 Select Case opcion
-
-                    Case 1                                  ' ---- solo por FECHA ----
-                        cmd.CommandText = sqlBase & "WHERE ventas.fecha >= ? AND ventas.fecha < ?"      ' dos ?: desde y hasta
-                        cmd.Parameters.Add("?", OleDbType.Date).Value = fechaInicial                    ' 1er ?: fecha desde
-                        cmd.Parameters.Add("?", OleDbType.Date).Value = fechaFinal.AddDays(1)           ' 2do ?: hasta + 1 día, con "<" para incluir todo el último día
-
-                    Case 2                                  ' ---- solo por VENDEDOR ----
-                        cmd.CommandText = sqlBase & "WHERE usuarios.usuario = ?"                        ' un ?: el vendedor
-                        cmd.Parameters.Add("?", OleDbType.VarWChar).Value = CmbVendedor.Text            ' nombre elegido en el combo
-
-                    Case 3                                  ' ---- FECHA y VENDEDOR juntos ----
-                        cmd.CommandText = sqlBase & "WHERE ventas.fecha >= ? AND ventas.fecha < ? AND usuarios.usuario = ?"    ' tres ?: desde, hasta y vendedor
-                        cmd.Parameters.Add("?", OleDbType.Date).Value = fechaInicial                    ' 1er ?: fecha desde
-                        cmd.Parameters.Add("?", OleDbType.Date).Value = fechaFinal.AddDays(1)           ' 2do ?: fecha hasta + 1 día
-                        cmd.Parameters.Add("?", OleDbType.VarWChar).Value = CmbVendedor.Text            ' 3er ?: vendedor
-
+                    Case 1 : incluir = cumpleFecha
+                    Case 2 : incluir = cumpleVendedor
+                    Case Else : incluir = cumpleFecha AndAlso cumpleVendedor
                 End Select
 
-                ' ===== PASO 5: ejecutar y llenar el DataTable =====
-                Dim da As New OleDbDataAdapter(cmd)         ' el adaptador ejecuta el comando y trae los resultados
-                dtventas.Clear()                            ' vacía el DataTable para no acumular resultados anteriores
-                da.Fill(dtventas)                           ' abre la conexión, ejecuta la consulta, llena el DataTable y la cierra
-            End Using                                       ' fin del Using: se libera el comando
+                If incluir Then resultado.ImportRow(fila)
+            Next
 
-            DgvListadoVentas.DataSource = dtventas          ' muestra los datos filtrados en la grilla
+            ' ===== PASO 5: mostrar =====
+            MostrarEnGrilla(resultado)
 
-            If dtventas.Rows.Count = 0 Then                 ' si no hubo resultados, se avisa
+            If resultado.Rows.Count = 0 Then
                 MessageBox.Show("No se encontraron ventas con ese filtro.", "Sin resultados", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
 
-        Catch ex As Exception                               ' ===== PASO 6: manejo de errores =====
-            MessageBox.Show("Error al filtrar las ventas: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)    ' muestra qué falló
+        Catch ex As Exception
+            MessageBox.Show("Error al filtrar las ventas: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 
